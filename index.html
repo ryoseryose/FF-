@@ -528,4 +528,258 @@
       if (hp < 0) {
         hpLabel.className = 'font-bold text-xs truncate amt-minus';
         hpBar.style.width = '0%';
-      } else if (maxHp === 0)
+      } else if (maxHp === 0) {
+        hpLabel.className = 'font-bold text-xs truncate text-emerald-300';
+        hpBar.style.width = '100%';
+      } else {
+        const pct = Math.max(0, Math.min(100, (hp / maxHp) * 100));
+        hpBar.style.width = `${pct}%`;
+        hpLabel.className = `font-bold text-xs truncate ${isPinch ? 'text-red-400' : 'text-emerald-300'}`;
+        hpBar.className = `h-full transition-all duration-300 ${isPinch ? 'bg-red-500' : pct <= 50 ? 'bg-amber-400' : 'bg-emerald-400'}`;
+      }
+
+      document.getElementById('battleFrame').classList.toggle('pinch-frame', isPinch);
+      document.getElementById('pinchAlertBadge').classList.toggle('hidden', !isPinch);
+
+      const badge = document.getElementById('statusBadge');
+      if (!cfg.finalized) {
+        badge.textContent = '進行中';
+      } else {
+        badge.textContent = hp >= 0 ? 'VICTORY' : 'DEFEAT';
+      }
+
+      const ul = document.getElementById('dayTxList');
+      ul.innerHTML = dayTxs.length ? dayTxs.map(t => `
+        <li class="py-1.5 flex items-center justify-between gap-2">
+          <span class="truncate">${t.category}</span>
+          <span class="amt-minus shrink-0">-¥${Number(t.amount).toLocaleString()}</span>
+        </li>
+      `).join('') : '<li class="py-2 text-slate-400">支出なし</li>';
+    }
+
+    function renderAssets() {
+      const expSum = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+      let inc = 0;
+      let extraExp = 0;
+      for (const sp of state.specials) {
+        if (sp.type === 'potion') inc += Number(sp.amount || 0);
+        else extraExp += Number(sp.amount || 0);
+      }
+      const totalExp = expSum + extraExp;
+      const assets = inc - totalExp;
+
+      const elA = document.getElementById('sumAssets');
+      const elI = document.getElementById('sumIncome');
+      const elE = document.getElementById('sumExpense');
+      elA.textContent = formatYenSigned(assets);
+      elA.className = `text-sm truncate ${assets >= 0 ? 'amt-plus' : 'amt-minus'}`;
+      elI.textContent = formatYenSigned(inc);
+      elI.className = 'text-sm truncate amt-plus';
+      elE.textContent = formatYenSigned(-totalExp);
+      elE.className = 'text-sm truncate amt-minus';
+
+      const map = new Map();
+      const ensure = (ym) => {
+        if (!map.has(ym)) map.set(ym, { inc: 0, exp: 0, items: [] });
+        return map.get(ym);
+      };
+      for (const e of state.expenses) {
+        const ym = e.date.slice(0, 7);
+        const bucket = ensure(ym);
+        bucket.exp += Number(e.amount || 0);
+        bucket.items.push(`${e.date} ${e.category} -¥${Number(e.amount).toLocaleString()}`);
+      }
+      for (const s of state.specials) {
+        const ym = s.date.slice(0, 7);
+        const bucket = ensure(ym);
+        if (s.type === 'potion') {
+          bucket.inc += Number(s.amount || 0);
+          bucket.items.push(`${s.date} ポーション(${s.label || ''}) +¥${Number(s.amount).toLocaleString()}`);
+        } else {
+          bucket.exp += Number(s.amount || 0);
+          bucket.items.push(`${s.date} 追加ダメージ(${s.label || ''}) -¥${Number(s.amount).toLocaleString()}`);
+        }
+      }
+
+      const months = Array.from(map.entries()).sort((a, b) => b[0].localeCompare(a[0]));
+      document.getElementById('monthlyList').innerHTML = months.length ? months.map(([ym, b]) => {
+        const net = b.inc - b.exp;
+        return `
+          <div class="p-2 rounded bg-black/30 border border-white/10 space-y-1">
+            <div class="flex items-center justify-between font-bold">
+              <span>${ym}</span>
+              <span class="${net >= 0 ? 'amt-plus' : 'amt-minus'}">${formatYenSigned(net)}</span>
+            </div>
+            <div class="text-[11px] text-slate-300 space-y-0.5">${b.items.slice(0, 8).map(x => `<div class="truncate">${x}</div>`).join('')}</div>
+          </div>
+        `;
+      }).join('') : '<div class="text-slate-400">データがありません</div>';
+    }
+
+    function renderSettings() {
+      const ul = document.getElementById('fixedList');
+      ul.innerHTML = state.fixedCosts.length ? state.fixedCosts.map(f => `
+        <li class="py-1.5 flex items-center justify-between gap-2">
+          <span class="truncate">${f.day}日 ${f.name}</span>
+          <span class="${f.amount >= 0 ? 'amt-plus' : 'amt-minus'} shrink-0">${formatYenSigned(f.amount)}</span>
+        </li>
+      `).join('') : '<li class="py-2 text-slate-400">固定費なし</li>';
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.getElementById('screenBattle').classList.toggle('hidden', tab !== 'battle');
+      document.getElementById('screenAssets').classList.toggle('hidden', tab !== 'assets');
+      document.getElementById('screenSettings').classList.toggle('hidden', tab !== 'settings');
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.style.borderColor = b.dataset.tab === tab ? '#38bdf8' : 'rgba(255,255,255,0.25)';
+      });
+      if (tab === 'assets') renderAssets();
+      if (tab === 'settings') renderSettings();
+      if (tab === 'battle') renderBattle();
+    }
+
+    // Bind events
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    const picker = document.getElementById('datePicker');
+    picker.value = state.selectedDate;
+    picker.addEventListener('change', () => {
+      if (picker.value) { state.selectedDate = picker.value; renderBattle(); }
+    });
+    const shiftDay = (delta) => {
+      const d = new Date(state.selectedDate + 'T00:00:00');
+      d.setDate(d.getDate() + delta);
+      state.selectedDate = d.toISOString().slice(0, 10);
+      picker.value = state.selectedDate;
+      renderBattle();
+    };
+    document.getElementById('btnPrevDay').addEventListener('click', () => shiftDay(-1));
+    document.getElementById('btnNextDay').addEventListener('click', () => shiftDay(1));
+
+    const setMode = (mode, msg) => {
+      const cfg = getDailyConfig(state.selectedDate);
+      if (cfg.finalized) { showToast('確定済みの日は変更できません'); return; }
+      cfg.mode = mode;
+      saveState();
+      renderBattle();
+      showToast(msg);
+    };
+    document.getElementById('btnModeOffice').addEventListener('click', () => setMode('office', '出社日モード (HP:600 / VS ベヒーモス)'));
+    document.getElementById('btnModeTrip').addEventListener('click', () => setMode('trip', '出張日モード (HP:1,800 / VS ギルガメッシュ)'));
+    document.getElementById('btnModeHoliday').addEventListener('click', () => setMode('holiday', '休日モード (HP:0 / 0円まで勝利 / VS スライム)'));
+
+    document.getElementById('catLunch').addEventListener('click', () => { selectedCategory = '昼食'; renderBattle(); });
+    document.getElementById('catDinner').addEventListener('click', () => { selectedCategory = '夜ご飯'; renderBattle(); });
+    document.querySelectorAll('.quick-amt').forEach(b => {
+      b.addEventListener('click', () => { document.getElementById('damageInput').value = b.dataset.quick; });
+    });
+
+    document.getElementById('btnDamage').addEventListener('click', () => {
+      const cfg = getDailyConfig(state.selectedDate);
+      if (cfg.finalized) { showToast('確定済みの日は入力できません'); return; }
+      const amt = Number(document.getElementById('damageInput').value);
+      if (!amt || amt <= 0) { showToast('金額を入力してください'); return; }
+      state.expenses.push({ id: `ex_${Date.now()}`, date: state.selectedDate, category: selectedCategory, amount: amt });
+      document.getElementById('damageInput').value = '';
+      saveState();
+      renderBattle();
+      showToast(`${selectedCategory} -¥${amt.toLocaleString()} ダメージ`);
+    });
+
+    document.getElementById('btnFinalizeDay').addEventListener('click', () => {
+      const cfg = getDailyConfig(state.selectedDate);
+      cfg.finalized = true;
+      saveState();
+      renderBattle();
+      showToast('1日の収支を確定しました');
+    });
+    document.getElementById('btnReopenDay').addEventListener('click', () => {
+      const cfg = getDailyConfig(state.selectedDate);
+      cfg.finalized = false;
+      saveState();
+      renderBattle();
+      showToast('確定を解除しました');
+    });
+
+    document.getElementById('btnAddSpecial').addEventListener('click', () => {
+      const type = document.getElementById('specialType').value;
+      const amt = Math.abs(Number(document.getElementById('specialAmount').value));
+      const label = document.getElementById('specialLabel').value.trim() || (type === 'potion' ? 'ポーション' : '追加ダメージ');
+      if (!amt) { showToast('金額を入力してください'); return; }
+      state.specials.push({ id: `sp_${Date.now()}`, date: state.selectedDate, type, label, amount: amt });
+      document.getElementById('specialAmount').value = '';
+      document.getElementById('specialLabel').value = '';
+      saveState();
+      renderAssets();
+      showToast('追加しました');
+    });
+
+    document.getElementById('btnAddFixed').addEventListener('click', () => {
+      const name = document.getElementById('fixedName').value.trim();
+      const amount = Number(document.getElementById('fixedAmount').value);
+      const day = Number(document.getElementById('fixedDay').value);
+      if (!name || !amount || !day) { showToast('項目名・金額・入力日を入力してください'); return; }
+      state.fixedCosts.push({ id: `fc_${Date.now()}`, name, amount, day });
+      document.getElementById('fixedName').value = '';
+      document.getElementById('fixedAmount').value = '';
+      document.getElementById('fixedDay').value = '';
+      applyFixedCosts();
+      saveState();
+      renderSettings();
+      showToast('固定費を追加しました');
+    });
+
+    document.querySelectorAll('.theme-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        state.theme = b.dataset.theme;
+        applyTheme();
+        saveState();
+        showToast('色合いを変更しました');
+      });
+    });
+
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `kakeibo-backup-${todayStr()}.json`;
+      a.click();
+    });
+    document.getElementById('btnCopyJson').addEventListener('click', async () => {
+      const txt = JSON.stringify(state, null, 2);
+      document.getElementById('backupArea').value = txt;
+      try { await navigator.clipboard.writeText(txt); showToast('コピーしました'); } catch (e) { showToast('枠内に表示しました'); }
+    });
+    document.getElementById('btnImportJson').addEventListener('click', () => {
+      try {
+        const parsed = JSON.parse(document.getElementById('backupArea').value);
+        state = { ...state, ...parsed };
+        applyTheme();
+        saveState();
+        renderBattle();
+        renderAssets();
+        renderSettings();
+        showToast('復元しました');
+      } catch (e) { showToast('JSONが正しくありません'); }
+    });
+    document.getElementById('btnResetAllData').addEventListener('click', () => {
+      if (!confirm('全データを初期化しますか？')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    });
+
+    loadState();
+    applyTheme();
+    applyFixedCosts();
+    switchTab(state.activeTab || 'battle');
+
+    function loop() {
+      animT += 0.03;
+      if (state.activeTab === 'battle') renderCanvas();
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>
