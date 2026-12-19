@@ -1,285 +1,12 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<!-- ... existing code ... -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="icon" href="icon.png" />
   <title>RPG家計簿 - FANTASY LEDGER</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      /* Default: Classic FF Blue */
-      --win-bg-top: #081858;
-      --win-bg-bot: #020624;
-      --win-border: #e2e8f0;
-      --win-border-inner: #64748b;
-      --app-bg: #030712;
-      --accent: #38bdf8;
-      --accent-glow: rgba(56, 189, 248, 0.35);
-      --card-surface: rgba(15, 23, 42, 0.85);
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      /* Strict Positive = Red, Negative = Blue */
-      --amt-plus: #ff5252;
-      --amt-minus: #60a5fa;
-    }
-
-    [data-theme="crimson"] {
-      --win-bg-top: #4c0519;
-      --win-bg-bot: #1f020a;
-      --win-border: #fecdd3;
-      --win-border-inner: #9f1239;
-      --app-bg: #0f0206;
-      --accent: #fb7185;
-      --accent-glow: rgba(251, 113, 133, 0.35);
-      --card-surface: rgba(38, 7, 17, 0.88);
-    }
-
-    [data-theme="emerald"] {
-      --win-bg-top: #064e3b;
-      --win-bg-bot: #021c15;
-      --win-border: #d1fae5;
-      --win-border-inner: #059669;
-      --app-bg: #02120d;
-      --accent: #34d399;
-      --accent-glow: rgba(52, 211, 153, 0.35);
-      --card-surface: rgba(6, 44, 34, 0.88);
-    }
-
-    [data-theme="royal"] {
-      --win-bg-top: #451a03;
-      --win-bg-bot: #1c0a00;
-      --win-border: #fef3c7;
-      --win-border-inner: #d97706;
-      --app-bg: #0e0602;
-      --accent: #fbbf24;
-      --accent-glow: rgba(251, 191, 36, 0.35);
-      --card-surface: rgba(41, 20, 6, 0.88);
-    }
-
-    [data-theme="obsidian"] {
-      --win-bg-top: #1e293b;
-      --win-bg-bot: #090d16;
-      --win-border: #cbd5e1;
-      --win-border-inner: #475569;
-      --app-bg: #020408;
-      --accent: #a78bfa;
-      --accent-glow: rgba(167, 139, 250, 0.35);
-      --card-surface: rgba(15, 23, 42, 0.9);
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      max-width: 100vw;
-      overflow-x: hidden;
-      background-color: var(--app-bg);
-      color: var(--text-main);
-      font-family: 'M PLUS Rounded 1c', sans-serif;
-      overscroll-behavior-y: none;
-    }
-
-    .font-pixel {
-      font-family: 'DotGothic16', monospace;
-      letter-spacing: 0.03em;
-    }
-
-    /* Classic FF Gradient Window */
-    .ff-window {
-      background: linear-gradient(180deg, var(--win-bg-top) 0%, var(--win-bg-bot) 100%);
-      border: 2.5px solid var(--win-border);
-      box-shadow:
-        inset 0 0 0 2px var(--win-border-inner),
-        0 6px 18px rgba(0, 0, 0, 0.65);
-      border-radius: 10px;
-      position: relative;
-      max-width: 100%;
-    }
-
-    .ff-subpanel {
-      background: var(--card-surface);
-      border: 1.5px solid rgba(255, 255, 255, 0.16);
-      border-radius: 8px;
-    }
-
-    /* Strict Amount Color Classes */
-    .amt-plus {
-      color: var(--amt-plus) !important;
-      text-shadow: 0 1px 4px rgba(255, 82, 82, 0.25);
-    }
-
-    .amt-minus {
-      color: var(--amt-minus) !important;
-      text-shadow: 0 1px 4px rgba(96, 165, 250, 0.25);
-    }
-
-    /* Safe Area & iPhone 17 Layout */
-    .app-shell {
-      width: 100%;
-      max-width: 430px;
-      min-height: 100dvh;
-      margin: 0 auto;
-      padding-top: calc(env(safe-area-inset-top, 12px) + 6px);
-      padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 76px);
-      padding-left: 12px;
-      padding-right: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      overflow-x: hidden;
-    }
-
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 430px;
-      padding-bottom: env(safe-area-inset-bottom, 8px);
-      background: linear-gradient(180deg, rgba(6, 12, 32, 0.94) 0%, rgba(2, 5, 18, 0.99) 100%);
-      border-top: 2px solid var(--win-border);
-      z-index: 40;
-      backdrop-filter: blur(10px);
-    }
-
-    /* Canvas Container */
-    .battle-frame {
-      width: 100%;
-      aspect-ratio: 16 / 9.2;
-      border-radius: 8px;
-      overflow: hidden;
-      position: relative;
-      border: 2px solid var(--win-border);
-      box-shadow: inset 0 0 16px rgba(0,0,0,0.8);
-      background: #090d1a;
-    }
-
-    .battle-frame.pinch-border {
-      animation: pinchPulse 1.1s infinite alternate;
-    }
-
-    @keyframes pinchPulse {
-      0% {
-        border-color: #ef4444;
-        box-shadow: 0 0 8px rgba(239, 68, 68, 0.5), inset 0 0 14px rgba(239, 68, 68, 0.45);
-      }
-      100% {
-        border-color: #fca5a5;
-        box-shadow: 0 0 20px rgba(239, 68, 68, 0.95), inset 0 0 26px rgba(239, 68, 68, 0.8);
-      }
-    }
-
-    canvas#battleCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    /* RPG Cursor & Buttons */
-    .rpg-btn {
-      transition: transform 0.08s ease, filter 0.15s ease;
-      user-select: none;
-    }
-    .rpg-btn:active {
-      transform: scale(0.96);
-    }
-
-    /* Custom Scrollbar hide for neat mobile look */
-    ::-webkit-scrollbar {
-      width: 4px;
-      height: 4px;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.2);
-      border-radius: 4px;
-    }
-
-    input, select, textarea {
-      font-size: 16px !important; /* Prevents iOS Safari auto-zoom on focus */
-      max-width: 100%;
-    }
-  </style>
-</head>
-<body>
-  <div class="app-shell" id="appRoot">
-    <!-- Top App Header -->
-    <header class="flex items-center justify-between px-1">
-      <div class="flex items-center gap-2 min-w-0">
-        <span class="inline-flex items-center justify-center w-7 h-7 rounded-md bg-white/10 border border-white/30 text-sm shrink-0">⚔️</span>
-        <div class="truncate">
-          <h1 class="font-pixel text-base font-bold tracking-wider text-white truncate">FANTASY LEDGER</h1>
-        </div>
-      </div>
-      <div id="headerBadge" class="font-pixel text-[11px] px-2.5 py-0.5 rounded-full border border-white/30 bg-white/10 text-sky-200 shrink-0">
-        LV.99 家計簿クエスト
-      </div>
-    </header>
-
-    <!-- ========================================================= -->
-    <!-- SCREEN 1: 1日の収支 (DAILY BATTLE)                        -->
-    <!-- ========================================================= -->
-    <main id="screen-battle" class="flex flex-col gap-2.5">
-      <!-- Date Switcher -->
-      <section class="ff-window px-2.5 py-2 flex items-center justify-between gap-1">
-        <button id="btnPrevDay" class="rpg-btn w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 border border-white/25 flex items-center justify-center font-pixel text-sm shrink-0" aria-label="前日">◀</button>
-        <div class="flex flex-col items-center justify-center min-w-0 flex-1 px-1">
-          <div id="currentDateLabel" class="font-pixel text-sm sm:text-base font-bold text-white truncate">2026年12月19日 (土)</div>
-          <div class="flex items-center gap-1.5 mt-0.5">
-            <span id="dayStatusPill" class="font-pixel text-[10px] px-2 py-0.2 rounded bg-sky-500/20 border border-sky-400/40 text-sky-200">戦闘中</span>
-            <button id="btnToday" class="font-pixel text-[10px] underline text-amber-300 hover:text-amber-200">今日へ戻る</button>
-          </div>
-        </div>
-        <button id="btnNextDay" class="rpg-btn w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 border border-white/25 flex items-center justify-center font-pixel text-sm shrink-0" aria-label="翌日">▶</button>
-      </section>
-
-      <!-- High-Resolution Battle Scene -->
-      <section class="ff-window p-1.5">
-        <div class="battle-frame" id="battleFrame">
-          <canvas id="battleCanvas"></canvas>
-        </div>
-
-        <!-- Battle Info Strip below canvas -->
-        <div class="mt-1.5 grid grid-cols-2 gap-1.5 text-xs font-pixel">
-          <!-- Enemy Info -->
-          <div class="ff-subpanel px-2.5 py-1.5 flex items-center justify-between min-w-0">
-            <div class="truncate">
-              <div class="text-[10px] text-slate-400">ENEMY</div>
-              <div id="enemyNameLabel" class="font-bold text-amber-300 truncate">ベヒーモス</div>
-            </div>
-            <span id="enemyTypeTag" class="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/25 border border-purple-400/40 text-purple-200 shrink-0">出社</span>
-          </div>
-
-          <!-- Party HP (Daily Budget) -->
-          <div class="ff-subpanel px-2.5 py-1.5 flex flex-col justify-center min-w-0">
-            <div class="flex items-baseline justify-between gap-1">
-              <span class="text-[10px] text-slate-300 shrink-0">HP(残予算)</span>
-              <span id="hpNumericLabel" class="font-bold text-xs truncate text-emerald-300">600 / 600</span>
-            </div>
-            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-white/20 mt-1">
-              <div id="hpBarFill" class="h-full bg-emerald-400 transition-all duration-300" style="width: 100%;"></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Work Mode Selector (出社日 / 出張日) -->
-      <section class="ff-window p-2.5">
-        <div class="flex items-center justify-between mb-1.5">
-          <span class="font-pixel text-xs text-slate-200">▶ 行動モード選択 (1日のHP設定)</span>
-          <span id="pinchAlertBadge" class="hidden font-pixel text-[10px] px-2 py-0.5 rounded bg-red-600 text-white animate-pulse">⚠ PINCH! 残20%未満</span>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
+<!-- ... existing code ... -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
           <button id="btnModeOffice" class="rpg-btn py-2 px-2 rounded-lg border text-left transition-all flex flex-col justify-between">
             <div class="flex items-center justify-between w-full">
               <span class="font-pixel text-xs font-bold">🏢 出社日</span>
@@ -295,438 +22,41 @@
             </div>
             <div class="text-[10px] text-slate-300 mt-0.5 truncate">昼600+夜1200 / VS ギルガメッシュ</div>
           </button>
+
+          <button id="btnModeHoliday" class="rpg-btn col-span-2 sm:col-span-1 py-2 px-2 rounded-lg border text-left transition-all flex flex-col justify-between">
+            <div class="flex items-center justify-between w-full">
+              <span class="font-pixel text-xs font-bold">🌿 休日</span>
+              <span class="font-pixel text-[10px] px-1.5 py-0.2 rounded bg-white/10">HP 0</span>
+            </div>
+            <div class="text-[10px] text-slate-300 mt-0.5 truncate">予算0円(0円まで勝利) / VS スライム</div>
+          </button>
         </div>
       </section>
 
       <!-- Expense Input Command Window -->
-      <section class="ff-window p-2.5" id="battleCommandBox">
-        <div class="font-pixel text-xs text-slate-200 mb-2 flex items-center justify-between">
-          <span>▶ コマンド入力 (支出ダメージ)</span>
-          <div class="flex gap-1">
-            <button type="button" data-quick="600" class="rpg-btn font-pixel text-[10px] px-2 py-0.5 rounded bg-white/10 border border-white/20 hover:bg-white/20">600円</button>
-            <button type="button" data-quick="1200" class="rpg-btn font-pixel text-[10px] px-2 py-0.5 rounded bg-white/10 border border-white/20 hover:bg-white/20">1200円</button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2 mb-2">
-          <button type="button" id="catLunch" class="rpg-btn py-2 px-2.5 rounded-lg border font-pixel text-xs font-bold flex items-center justify-center gap-1.5">
-            <span>🍱</span><span>昼食</span>
-          </button>
-          <button type="button" id="catDinner" class="rpg-btn py-2 px-2.5 rounded-lg border font-pixel text-xs font-bold flex items-center justify-center gap-1.5">
-            <span>🍽️</span><span>夜ご飯</span>
-          </button>
-        </div>
-
-        <div class="flex gap-2 items-stretch">
-          <div class="relative flex-1 min-w-0">
-            <input
-              type="number"
-              inputmode="numeric"
-              id="battleAmountInput"
-              placeholder="金額 (例: 600)"
-              class="w-full h-11 px-3 pr-7 rounded-lg bg-slate-950/90 border border-white/30 text-white font-pixel text-base focus:outline-none focus:border-sky-400"
-            />
-            <span class="absolute right-2.5 top-1/2 -translate-y-1/2 font-pixel text-xs text-slate-400">円</span>
-          </div>
-          <button
-            type="button"
-            id="btnDealDamage"
-            class="rpg-btn h-11 px-4 rounded-lg bg-gradient-to-b from-blue-500 to-blue-700 hover:from-blue-400 hover:to-blue-600 border border-blue-200 font-pixel text-sm font-bold text-white shadow-lg shrink-0 flex items-center gap-1"
-          >
-            <span>💥</span><span>ダメージ</span>
-          </button>
-        </div>
-
-        <!-- Today's Battle Log -->
-        <div class="mt-2.5 pt-2 border-t border-white/15">
-          <div class="flex items-center justify-between text-[11px] font-pixel text-slate-300 mb-1.5">
-            <span>本日のダメージ履歴</span>
-            <span id="todayTotalDamage" class="amt-minus font-bold">0円</span>
-          </div>
-          <div id="todayLogList" class="flex flex-col gap-1.5 max-h-32 overflow-y-auto">
-            <!-- Populated dynamically -->
-          </div>
-        </div>
-
-        <!-- Finalize Day Button -->
-        <div class="mt-2.5 pt-2 border-t border-white/15">
-          <button
-            type="button"
-            id="btnFinalizeDay"
-            class="rpg-btn w-full py-2.5 px-3 rounded-lg bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 text-slate-950 font-pixel text-sm font-extrabold border border-yellow-200 shadow-md flex items-center justify-center gap-2"
-          >
-            <span>🏆</span><span id="finalizeBtnText">1日の入力を確定する</span>
-          </button>
-        </div>
-      </section>
-    </main>
-
-    <!-- ========================================================= -->
-    <!-- SCREEN 2: 総資産 (TOTAL ASSETS & MONTHLY LEDGER)          -->
-    <!-- ========================================================= -->
-    <main id="screen-assets" class="hidden flex-col gap-2.5">
-      <!-- Total Assets Summary Window -->
-      <section class="ff-window p-3">
-        <div class="font-pixel text-xs text-slate-300 mb-1 flex items-center justify-between">
-          <span>▶ ステータス (累計総資産)</span>
-          <span class="text-[10px] text-slate-400">赤:プラス / 青:マイナス</span>
-        </div>
-
-        <div class="ff-subpanel p-3 mb-2 text-center">
-          <div class="font-pixel text-xs text-slate-300">総資産 (TOTAL ASSETS)</div>
-          <div id="totalAssetsValue" class="font-pixel text-2xl sm:text-3xl font-bold mt-0.5 amt-plus">+0円</div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <div class="ff-subpanel p-2.5 text-center min-w-0">
-            <div class="font-pixel text-[11px] text-slate-300">総収入 (PLUS)</div>
-            <div id="totalIncomeValue" class="font-pixel text-base sm:text-lg font-bold mt-0.5 amt-plus truncate">+0円</div>
-          </div>
-          <div class="ff-subpanel p-2.5 text-center min-w-0">
-            <div class="font-pixel text-[11px] text-slate-300">総支出 (MINUS)</div>
-            <div id="totalExpenseValue" class="font-pixel text-base sm:text-lg font-bold mt-0.5 amt-minus truncate">-0円</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Potion (臨時収入) & Additional Damage (臨時支出) Input -->
-      <section class="ff-window p-3">
-        <div class="font-pixel text-xs text-slate-200 mb-2">▶ アイテム使用 / 臨時収支入力</div>
-
-        <div class="grid grid-cols-2 gap-2 mb-2.5">
-          <button type="button" id="tabPotion" class="rpg-btn py-2 px-2 rounded-lg border font-pixel text-xs font-bold flex items-center justify-center gap-1">
-            <span>🧪</span><span>ポーション(臨時収入)</span>
-          </button>
-          <button type="button" id="tabExtraDamage" class="rpg-btn py-2 px-2 rounded-lg border font-pixel text-xs font-bold flex items-center justify-center gap-1">
-            <span>🔥</span><span>追加ダメージ(臨時支出)</span>
-          </button>
-        </div>
-
-        <div class="flex flex-col gap-2">
-          <div class="grid grid-cols-5 gap-2">
-            <input
-              type="date"
-              id="extraDateInput"
-              class="col-span-2 h-10 px-2 rounded-lg bg-slate-950/90 border border-white/25 text-white font-pixel text-xs"
-            />
-            <input
-              type="text"
-              id="extraNameInput"
-              placeholder="項目名 (例: ボーナス / 交際費)"
-              class="col-span-3 h-10 px-2.5 rounded-lg bg-slate-950/90 border border-white/25 text-white text-xs"
-            />
-          </div>
-          <div class="flex gap-2">
-            <div class="relative flex-1 min-w-0">
-              <input
-                type="number"
-                inputmode="numeric"
-                id="extraAmountInput"
-                placeholder="金額"
-                class="w-full h-10 px-3 pr-7 rounded-lg bg-slate-950/90 border border-white/25 text-white font-pixel text-sm"
-              />
-              <span class="absolute right-2.5 top-1/2 -translate-y-1/2 font-pixel text-xs text-slate-400">円</span>
-            </div>
-            <button
-              type="button"
-              id="btnAddExtraRecord"
-              class="rpg-btn h-10 px-4 rounded-lg font-pixel text-xs font-bold text-white border border-white/30 shrink-0 bg-gradient-to-b from-rose-500 to-rose-700"
-            >
-              ポーション使用
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Monthly Breakdown & History List -->
-      <section class="ff-window p-3">
-        <div class="flex items-center justify-between gap-2 mb-2.5">
-          <button id="btnPrevMonth" class="rpg-btn w-8 h-8 rounded-lg bg-white/10 border border-white/20 font-pixel text-xs">◀</button>
-          <div class="text-center">
-            <div id="monthSelectorLabel" class="font-pixel text-sm font-bold text-white">2026年12月</div>
-            <div class="font-pixel text-[10px] text-slate-400">月間収支レポート</div>
-          </div>
-          <button id="btnNextMonth" class="rpg-btn w-8 h-8 rounded-lg bg-white/10 border border-white/20 font-pixel text-xs">▶</button>
-        </div>
-
-        <!-- Monthly Net Summary -->
-        <div class="ff-subpanel p-2.5 mb-2.5 grid grid-cols-3 gap-1 text-center font-pixel">
-          <div class="min-w-0">
-            <div class="text-[10px] text-slate-400">月間収入</div>
-            <div id="monthIncomeLabel" class="text-xs sm:text-sm font-bold amt-plus truncate">+0円</div>
-          </div>
-          <div class="min-w-0 border-x border-white/10 px-1">
-            <div class="text-[10px] text-slate-400">月間支出</div>
-            <div id="monthExpenseLabel" class="text-xs sm:text-sm font-bold amt-minus truncate">-0円</div>
-          </div>
-          <div class="min-w-0">
-            <div class="text-[10px] text-slate-400">その月の収支</div>
-            <div id="monthNetLabel" class="text-xs sm:text-sm font-bold amt-plus truncate">+0円</div>
-          </div>
-        </div>
-
-        <!-- Monthly Ledger Items -->
-        <div id="monthlyHistoryList" class="flex flex-col gap-1.5 max-h-72 overflow-y-auto pr-0.5">
-          <!-- Populated dynamically -->
-        </div>
-      </section>
-    </main>
-
-    <!-- ========================================================= -->
-    <!-- SCREEN 3: 各種設定 (SETTINGS, FIXED COSTS, THEME, BACKUP) -->
-    <!-- ========================================================= -->
-    <main id="screen-settings" class="hidden flex-col gap-2.5">
-      <!-- Fixed Costs Auto-Generator -->
-      <section class="ff-window p-3">
-        <div class="font-pixel text-xs text-slate-200 mb-1 flex items-center justify-between">
-          <span>▶ 固定費設定 (毎月自動発生)</span>
-          <span class="text-[10px] text-amber-300">指定日に自動記帳</span>
-        </div>
-        <p class="text-[11px] text-slate-300 mb-2.5 leading-relaxed">
-          設定した入力日になると自動的に収支へ反映されます。
-        </p>
-
-        <div class="flex flex-col gap-2 mb-3">
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="fixedTypeIncome" class="rpg-btn py-1.5 px-2 rounded-lg border font-pixel text-xs font-bold">
-              ＋ 固定収入 (赤)
-            </button>
-            <button type="button" id="fixedTypeExpense" class="rpg-btn py-1.5 px-2 rounded-lg border font-pixel text-xs font-bold">
-              － 固定支出 (青)
-            </button>
-          </div>
-
-          <input
-            type="text"
-            id="fixedNameInput"
-            placeholder="項目名 (例: 給料 / 家賃 / 通信費)"
-            class="w-full h-10 px-3 rounded-lg bg-slate-950/90 border border-white/25 text-white text-xs"
-          />
-
-          <div class="grid grid-cols-5 gap-2">
-            <div class="col-span-3 relative">
-              <input
-                type="number"
-                inputmode="numeric"
-                id="fixedAmountInput"
-                placeholder="金額"
-                class="w-full h-10 px-3 pr-7 rounded-lg bg-slate-950/90 border border-white/25 text-white font-pixel text-sm"
-              />
-              <span class="absolute right-2.5 top-1/2 -translate-y-1/2 font-pixel text-xs text-slate-400">円</span>
-            </div>
-            <div class="col-span-2 relative">
-              <select
-                id="fixedDayInput"
-                class="w-full h-10 px-2 rounded-lg bg-slate-950/90 border border-white/25 text-white font-pixel text-xs"
-              ></select>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            id="btnAddFixedItem"
-            class="rpg-btn w-full py-2 rounded-lg bg-sky-600 hover:bg-sky-500 border border-sky-200 font-pixel text-xs font-bold text-white"
-          >
-            ＋ 固定費を登録する
-          </button>
-        </div>
-
-        <!-- Registered Fixed Items List -->
-        <div class="border-t border-white/15 pt-2">
-          <div class="font-pixel text-[11px] text-slate-300 mb-1.5">登録済みの固定費一覧</div>
-          <div id="fixedListContainer" class="flex flex-col gap-1.5 max-h-44 overflow-y-auto">
-            <!-- Populated dynamically -->
-          </div>
-        </div>
-      </section>
-
-      <!-- Theme Color Customization -->
-      <section class="ff-window p-3">
-        <div class="font-pixel text-xs text-slate-200 mb-2">▶ ウィンドウ色合い設定</div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="themeSelectorGrid">
-          <button type="button" data-theme-choice="classic" class="rpg-btn p-2 rounded-lg border border-white/30 bg-[#081858] font-pixel text-xs text-white flex items-center gap-2">
-            <span class="w-3.5 h-3.5 rounded-full bg-blue-500 border border-white"></span><span>FFブルー</span>
-          </button>
-          <button type="button" data-theme-choice="crimson" class="rpg-btn p-2 rounded-lg border border-white/30 bg-[#4c0519] font-pixel text-xs text-white flex items-center gap-2">
-            <span class="w-3.5 h-3.5 rounded-full bg-rose-500 border border-white"></span><span>クリムゾン</span>
-          </button>
-          <button type="button" data-theme-choice="emerald" class="rpg-btn p-2 rounded-lg border border-white/30 bg-[#064e3b] font-pixel text-xs text-white flex items-center gap-2">
-            <span class="w-3.5 h-3.5 rounded-full bg-emerald-500 border border-white"></span><span>エメラルド</span>
-          </button>
-          <button type="button" data-theme-choice="royal" class="rpg-btn p-2 rounded-lg border border-white/30 bg-[#451a03] font-pixel text-xs text-white flex items-center gap-2">
-            <span class="w-3.5 h-3.5 rounded-full bg-amber-500 border border-white"></span><span>ロイヤル金</span>
-          </button>
-          <button type="button" data-theme-choice="obsidian" class="rpg-btn p-2 rounded-lg border border-white/30 bg-[#1e293b] font-pixel text-xs text-white flex items-center gap-2">
-            <span class="w-3.5 h-3.5 rounded-full bg-violet-500 border border-white"></span><span>ダークナイト</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- Backup & Restore -->
-      <section class="ff-window p-3">
-        <div class="font-pixel text-xs text-slate-200 mb-1.5">▶ セーブデータ管理 (バックアップ)</div>
-        <p class="text-[11px] text-slate-300 mb-2.5">
-          iPhoneの機種変更やブラウザデータ消去に備えてJSON形式で保存・復元できます。
-        </p>
-
-        <div class="grid grid-cols-2 gap-2 mb-2.5">
-          <button type="button" id="btnDownloadBackup" class="rpg-btn py-2 px-2 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 border border-emerald-200 font-pixel text-xs font-bold text-white">
-            💾 ファイル保存
-          </button>
-          <button type="button" id="btnCopyBackup" class="rpg-btn py-2 px-2 rounded-lg bg-indigo-600/90 hover:bg-indigo-500 border border-indigo-200 font-pixel text-xs font-bold text-white">
-            📋 JSONコピー
-          </button>
-        </div>
-
-        <div class="ff-subpanel p-2.5 flex flex-col gap-2">
-          <label class="font-pixel text-[11px] text-slate-300">データの復元 (JSONファイル読込 または 貼付)</label>
-          <input
-            type="file"
-            id="backupFileInput"
-            accept=".json,application/json"
-            class="text-xs text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:font-pixel file:text-xs file:bg-white/20 file:text-white"
-          />
-          <textarea
-            id="backupPasteArea"
-            rows="2"
-            placeholder="ここにバックアップJSONを貼り付けて復元..."
-            class="w-full p-2 rounded bg-slate-950/90 border border-white/20 text-xs text-slate-200 font-mono"
-          ></textarea>
-          <button type="button" id="btnRestoreBackup" class="rpg-btn py-2 px-3 rounded-lg bg-amber-600 hover:bg-amber-500 border border-amber-200 font-pixel text-xs font-bold text-white">
-            🔄 バックアップから復元する
-          </button>
-        </div>
-
+<!-- ... existing code ... -->
         <div class="mt-3 pt-2.5 border-t border-white/15 flex justify-end">
           <button type="button" id="btnResetAllData" class="rpg-btn py-1.5 px-3 rounded bg-red-950/80 border border-red-500/50 font-pixel text-[11px] text-red-300">
             ⚠ 全データ初期化
           </button>
         </div>
       </section>
+
+      <!-- GitHub Pages Icon Setup Guide -->
+      <section class="ff-window p-3">
+        <div class="font-pixel text-xs text-slate-200 mb-1">▶ ホーム画面アイコン（icon.png）設定メモ</div>
+        <p class="text-[11px] text-slate-300 leading-relaxed">
+          採用した案1の画像を正方形（180×180px以上推奨）で保存し、GitHubリポジトリの <code class="text-sky-300">index.html</code> と同じ階層に <code class="text-sky-300">icon.png</code> として配置してください。反映後、iPhoneのホーム画面アイコンを削除してSafariから追加し直すと反映されます。
+        </p>
+      </section>
     </main>
   </div>
-
-  <!-- Bottom Tab Navigation -->
-  <nav class="bottom-nav">
-    <div class="grid grid-cols-3 gap-1 px-2 pt-1.5">
-      <button type="button" data-nav="battle" class="nav-tab rpg-btn py-2 px-1 rounded-lg flex flex-col items-center justify-center gap-0.5 font-pixel text-xs">
-        <span class="text-base">⚔️</span>
-        <span>1日の収支</span>
-      </button>
-      <button type="button" data-nav="assets" class="nav-tab rpg-btn py-2 px-1 rounded-lg flex flex-col items-center justify-center gap-0.5 font-pixel text-xs">
-        <span class="text-base">💰</span>
-        <span>総資産</span>
-      </button>
-      <button type="button" data-nav="settings" class="nav-tab rpg-btn py-2 px-1 rounded-lg flex flex-col items-center justify-center gap-0.5 font-pixel text-xs">
-        <span class="text-base">⚙️</span>
-        <span>各種設定</span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- Non-blocking RPG Toast / Modal Message Box (Replaces alert/confirm) -->
-  <div id="rpgToast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-[90vw] w-[360px] ff-window px-3.5 py-2.5 shadow-2xl transition-all">
-    <div id="rpgToastText" class="font-pixel text-xs text-white text-center"></div>
-  </div>
-
-  <div id="rpgConfirmModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="ff-window p-4 max-w-[360px] w-full">
-      <div class="font-pixel text-sm font-bold text-amber-300 mb-2">確認メッセージ</div>
-      <p id="rpgConfirmMessage" class="text-xs text-slate-100 leading-relaxed mb-4"></p>
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" id="btnConfirmCancel" class="rpg-btn py-2 rounded-lg bg-white/10 border border-white/25 font-pixel text-xs text-slate-200">キャンセル</button>
-        <button type="button" id="btnConfirmOk" class="rpg-btn py-2 rounded-lg bg-rose-600 border border-rose-200 font-pixel text-xs font-bold text-white">実行する</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    /**
-     * =========================================================================
-     * RPG HOUSEHOLD ACCOUNT BOOK (FANTASY LEDGER)
-     * Complete Single-File State Management, Auto Fixed-Cost Engine & HD Canvas
-     * =========================================================================
-     */
-
-    const STORAGE_KEY = 'fantasy_ledger_save_v1';
-
-    // Format Date Helpers (Local Time YYYY-MM-DD)
-    function toDateStr(dateObj) {
-      const y = dateObj.getFullYear();
-      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-      const d = String(dateObj.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    function parseDateStr(str) {
-      const [y, m, d] = str.split('-').map(Number);
-      return new Date(y, m - 1, d);
-    }
-
-    function formatJapaneseDate(str) {
-      const d = parseDateStr(str);
-      const days = ['日', '月', '火', '水', '木', '金', '土'];
-      return `${d.getFullYear()}年${String(d.getMonth() + 1).padStart(2, '0')}月${String(d.getDate()).padStart(2, '0')}日 (${days[d.getDay()]})`;
-    }
-
-    function formatYen(amount, showPlusSign = true) {
-      const absVal = Math.abs(Math.round(amount)).toLocaleString('ja-JP');
-      if (amount > 0) return `${showPlusSign ? '+' : ''}${absVal}円`;
-      if (amount < 0) return `-${absVal}円`;
-      return `0円`;
-    }
-
-    // Application State
-    const todayStr = toDateStr(new Date());
-    let state = {
-      theme: 'classic',
-      selectedDate: todayStr,
-      selectedMonth: todayStr.slice(0, 7), // YYYY-MM
-      activeTab: 'battle',
-      selectedCategory: 'lunch', // 'lunch' | 'dinner'
-      extraMode: 'potion', // 'potion' (income) | 'damage' (expense)
-      fixedFormType: 'expense', // 'income' | 'expense'
-      // Per-day battle configs: { [YYYY-MM-DD]: { mode: 'office' | 'trip', finalized: boolean } }
-      dailyConfigs: {},
-      // Unified ledger transactions:
-      // { id, date: 'YYYY-MM-DD', type: 'income' | 'expense', source: 'battle' | 'potion' | 'extra' | 'fixed', category?: 'lunch'|'dinner', name: string, amount: number, fixedId?: string }
-      transactions: [],
-      // Recurring fixed items:
-      // { id, type: 'income' | 'expense', name: string, amount: number, dayOfMonth: number }
-      fixedItems: []
-    };
-
-    // Load & Save
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state = {
-            ...state,
-            ...parsed,
-            selectedDate: parsed.selectedDate || todayStr,
-            selectedMonth: parsed.selectedMonth || todayStr.slice(0, 7)
-          };
-        }
-      } catch (e) {
-        console.error('Failed to load state:', e);
-      }
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.error('Failed to save state:', e);
-      }
-    }
-
+<!-- ... existing code ... -->
     // Ensure Daily Config Exists
     function getDailyConfig(dateStr) {
       if (!state.dailyConfigs[dateStr]) {
         state.dailyConfigs[dateStr] = {
-          mode: 'office', // 'office' (600) or 'trip' (1800)
+          mode: 'office', // 'office' (600) | 'trip' (1800) | 'holiday' (0)
           finalized: false
         };
       }
@@ -734,194 +64,13 @@
     }
 
     function getMaxHpForMode(mode) {
-      return mode === 'trip' ? 1800 : 600;
+      if (mode === 'trip') return 1800;
+      if (mode === 'holiday') return 0;
+      return 600;
     }
 
     // Auto-Generate Fixed Costs up to today (and within viewed month up to today)
-    function processAutoFixedCosts() {
-      const now = new Date();
-      const currentYear = now.getFullYear();
-      const currentMonth = now.getMonth() + 1; // 1-12
-      const currentDay = now.getDate();
-
-      // Determine target months to check: from earliest transaction or current month
-      const monthsToCheck = new Set([`${currentYear}-${String(currentMonth).padStart(2, '0')}`]);
-      if (state.selectedMonth) {
-        const [sy, sm] = state.selectedMonth.split('-').map(Number);
-        if (sy < currentYear || (sy === currentYear && sm <= currentMonth)) {
-          monthsToCheck.add(state.selectedMonth);
-        }
-      }
-
-      let addedCount = 0;
-
-      monthsToCheck.forEach(ym => {
-        const [y, m] = ym.split('-').map(Number);
-        const daysInMonth = new Date(y, m, 0).getDate();
-
-        state.fixedItems.forEach(item => {
-          const triggerDay = Math.min(item.dayOfMonth, daysInMonth);
-          const isPastOrToday =
-            y < currentYear ||
-            (y === currentYear && m < currentMonth) ||
-            (y === currentYear && m === currentMonth && triggerDay <= currentDay);
-
-          if (!isPastOrToday) return;
-
-          const targetDate = `${y}-${String(m).padStart(2, '0')}-${String(triggerDay).padStart(2, '0')}`;
-          const alreadyExists = state.transactions.some(
-            tx => tx.source === 'fixed' && tx.fixedId === item.id && tx.date.startsWith(ym)
-          );
-
-          if (!alreadyExists) {
-            state.transactions.push({
-              id: `tx_fixed_${item.id}_${ym}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-              date: targetDate,
-              type: item.type,
-              source: 'fixed',
-              fixedId: item.id,
-              name: `[固定] ${item.name}`,
-              amount: Number(item.amount)
-            });
-            addedCount++;
-          }
-        });
-      });
-
-      if (addedCount > 0) {
-        saveState();
-      }
-    }
-
-    // Toast & Confirm Modal Helpers
-    let toastTimer = null;
-    function showToast(msg) {
-      const toast = document.getElementById('rpgToast');
-      const text = document.getElementById('rpgToastText');
-      text.textContent = msg;
-      toast.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('hidden');
-      }, 2400);
-    }
-
-    function showConfirm(msg, onConfirm) {
-      const modal = document.getElementById('rpgConfirmModal');
-      const msgEl = document.getElementById('rpgConfirmMessage');
-      const okBtn = document.getElementById('btnConfirmOk');
-      const cancelBtn = document.getElementById('btnConfirmCancel');
-
-      msgEl.textContent = msg;
-      modal.classList.remove('hidden');
-
-      const cleanup = () => {
-        modal.classList.add('hidden');
-        okBtn.onclick = null;
-        cancelBtn.onclick = null;
-      };
-
-      cancelBtn.onclick = cleanup;
-      okBtn.onclick = () => {
-        cleanup();
-        onConfirm();
-      };
-    }
-
-    /**
-     * =========================================================================
-     * HIGH-RESOLUTION 16-BIT / HD-2D BATTLE SCENE ENGINE (HTML5 CANVAS)
-     * =========================================================================
-     */
-    const battleAnim = {
-      time: 0,
-      enemyAttackTimer: 0, // > 0 when enemy lunges forward
-      partyHitTimer: 0,    // > 0 when party flashes/recoils
-      screenShake: 0,
-      floatingTexts: [],   // { text, x, y, vy, alpha, color }
-      particles: [],       // ambient magic/spark particles
-      slashEffects: []     // active slash arcs
-    };
-
-    // Init ambient battle particles
-    for (let i = 0; i < 24; i++) {
-      battleAnim.particles.push({
-        x: Math.random(),
-        y: Math.random(),
-        size: 1 + Math.random() * 2,
-        speedY: -0.0015 - Math.random() * 0.002,
-        alpha: 0.2 + Math.random() * 0.6,
-        hue: Math.random() > 0.5 ? 200 : 45
-      });
-    }
-
-    function triggerBattleDamageVisual(amount) {
-      battleAnim.enemyAttackTimer = 1.0;
-      battleAnim.partyHitTimer = 0.85;
-      battleAnim.screenShake = 10;
-      battleAnim.floatingTexts.push({
-        text: `-${amount.toLocaleString()}`,
-        x: 0.72 + (Math.random() - 0.5) * 0.08,
-        y: 0.42,
-        vy: -0.012,
-        alpha: 1.0,
-        color: '#60a5fa' // Blue for damage/minus
-      });
-      battleAnim.slashEffects.push({
-        progress: 0,
-        x: 0.72,
-        y: 0.54
-      });
-    }
-
-    // Crisp Pixel Grid Drawing Helper
-    function drawPixelMatrix(ctx, matrix, palette, startX, startY, pixelSize, flipX = false) {
-      const rows = matrix.length;
-      const cols = matrix[0].length;
-      for (let r = 0; r < rows; r++) {
-        const rowStr = matrix[r];
-        for (let c = 0; c < cols; c++) {
-          const ch = rowStr[c];
-          if (ch === '.' || !palette[ch]) continue;
-          ctx.fillStyle = palette[ch];
-          const drawCol = flipX ? (cols - 1 - c) : c;
-          ctx.fillRect(
-            Math.round(startX + drawCol * pixelSize),
-            Math.round(startY + r * pixelSize),
-            Math.ceil(pixelSize),
-            Math.ceil(pixelSize)
-          );
-        }
-      }
-    }
-
-    // High-Detail Sprite Matrices (16x16 & 24x24 pixel art grids)
-    const SPRITES = {
-      // Behemoth (24x22 detailed horn beast)
-      behemoth: [
-        '....YY............YY....',
-        '...YYYY..........YYYY...',
-        '..YYWWYY..PPPP..YYWWYY..',
-        '..YY..YYPPPPPPPPYY..YY..',
-        '.......PPPPPPPPPP.......',
-        '......PPPRRPPPRRPP......',
-        '.....PPPPPPPPPPPPPP.....',
-        '....PPPPWWWWWWWWPPPP....',
-        '...PPPPPPW....WPPPPPP...',
-        '..PPPPPPPPPPPPPPPPPPPP..',
-        '.PPPPDDDDPPPPPPPPDDDDPP.',
-        'PPPPDDDDDDPPPPPPDDDDDDPP',
-        'PPPDDDDDDDDPPPPDDDDDDDDP',
-        'PPPDDDDDDDDPPPPDDDDDDDDP',
-        '.PPPDDDDDDPPPPPPDDDDDDP.',
-        '..PPPPPPPPPPPPPPPPPPPP..',
-        '...PPPPPP..PP..PPPPPP...',
-        '...PPPPP...PP...PPPPP...',
-        '..PPPPP..........PPPPP..',
-        '..DDDD............DDDD..',
-        '.WW..WW..........WW..WW.',
-        '........................'
-      ],
+<!-- ... existing code ... -->
       // Gilgamesh (24x24 armored multi-armed samurai warrior)
       gilgamesh: [
         '.........RRRRRR.........',
@@ -949,93 +98,25 @@
         '........................',
         '........................'
       ],
+      // Slime (16x14 classic RPG slime for holiday 0-yen mode)
+      slime: [
+        '......CCCC......',
+        '....CCCCCCCC....',
+        '...CCWWWWWWCC...',
+        '..CCWCCCCCCCWCC.',
+        '.CCCCCCCCCCCCCCC',
+        '.CCKKCCCCCCKKCCC',
+        'CCCCCCCCCCCCCCCC',
+        'CCCCCCCCCCCCCCCC',
+        'CCBBBBBBBBBBBBCC',
+        '.CCCCCCCCCCCCCC.',
+        '..CCCCCCCCCCCC..',
+        '................',
+        '................',
+        '................'
+      ],
       // Party 1: Knight / Warrior (14x16)
-      knight: [
-        '....RRRRRR....',
-        '...BBBBBBBB...',
-        '..BBBBBBBBBB..',
-        '..BBSSSSSSBB..',
-        '..BBSKSSKSBB..',
-        '...BSSSSSSB...',
-        '..AABBBBBBAAS.',
-        '.AAABBBBBBAAS.',
-        '.AA.BBBBBB.AS.',
-        '....BBBBBB..S.',
-        '....YYYYYY..S.',
-        '....BBBBBB..S.',
-        '...BBB..BBB...',
-        '...BBB..BBB...',
-        '..AAAA..AAAA..',
-        '..............'
-      ],
-      // Party 2: Black Mage (14x16)
-      blackMage: [
-        '......YY......',
-        '.....YYYY.....',
-        '....YYYYYY....',
-        '...YYYYYYYY...',
-        '..YYYYYYYYYY..',
-        '...KKKKKKKK...',
-        '...KYYKKYYK...',
-        '....KKKKKK....',
-        '...BBBBBBBB...',
-        '..BBBBBBBBBB..',
-        '.WBBBBBBBBBB..',
-        '.W.BBBBBBBB...',
-        '.W..BBBBBB....',
-        '.W..BB..BB....',
-        '.W.KK....KK...',
-        '..............'
-      ],
-      // Party 3: White Mage (14x16)
-      whiteMage: [
-        '....WWWWWW....',
-        '...WWWWWWWW...',
-        '..WWWRRRRWWW..',
-        '..WWSSSSSSWW..',
-        '..WWSKSSKSWW..',
-        '...WSSSSSSW...',
-        '..WWWWWWWWWW..',
-        '.WWWRRRRRRWWW.',
-        '.WW.WWWWWW.WW.',
-        '....WWWWWW..Y.',
-        '....RRRRRR..Y.',
-        '....WWWWWW..Y.',
-        '...WWW..WWW.Y.',
-        '...WWW..WWW.Y.',
-        '..RRRR..RRRR..',
-        '..............'
-      ],
-      // Party 4: Monk / Ninja (14x16)
-      monk: [
-        '....RRRRRR....',
-        '...RRRRRRRR...',
-        '..RRSSSSSSRR..',
-        '..RRSKSSKSRR..',
-        '...SSSSSSSS...',
-        '....SSSSSS....',
-        '...YYYYYYYY...',
-        '..SSYYYYYYSS..',
-        '.SSSYYYYYYSSS.',
-        '.SS.YYYYYY.SS.',
-        '....RRRRRR....',
-        '....YYYYYY....',
-        '...YYY..YYY...',
-        '...YYY..YYY...',
-        '..RRRR..RRRR..',
-        '..............'
-      ]
-    };
-
-    const PALETTES = {
-      behemoth: {
-        P: '#6d28d9', // deep purple fur
-        D: '#4c1d95', // dark muscle shade
-        Y: '#fbbf24', // golden horns
-        W: '#f8fafc', // fangs/claws
-        R: '#ef4444'  // glowing red eyes
-      },
-      gilgamesh: {
+<!-- ... existing code ... -->
         R: '#dc2626', // crimson armor & kabuto
         G: '#15803d', // emerald samurai plates
         Y: '#facc15', // gold trim
@@ -1043,90 +124,36 @@
         W: '#ffffff', // fierce eyes
         S: '#cbd5e1'  // katana/naginata blades
       },
+      slime: {
+        C: '#38bdf8', // crystal cyan body
+        B: '#0284c7', // deep shadow base
+        W: '#e0f2fe', // specular highlight
+        K: '#0f172a'  // eyes
+      },
       knight: {
-        R: '#ef4444',
-        B: '#2563eb',
-        A: '#94a3b8',
-        S: '#fed7aa',
-        K: '#0f172a',
-        Y: '#facc15'
-      },
-      blackMage: {
-        Y: '#eab308',
-        K: '#090d16',
-        B: '#1d4ed8',
-        W: '#d97706'
-      },
-      whiteMage: {
-        W: '#f8fafc',
-        R: '#ef4444',
-        S: '#fed7aa',
-        K: '#0f172a',
-        Y: '#facc15'
-      },
-      monk: {
-        R: '#dc2626',
-        S: '#fdba74',
-        K: '#0f172a',
-        Y: '#f59e0b'
-      }
-    };
-
-    // Resize Canvas for High-DPI Retina (iPhone 17 Pro / Super Retina XDR)
-    function resizeBattleCanvas() {
-      const canvas = document.getElementById('battleCanvas');
-      if (!canvas) return;
-      const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 3);
-      if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
-        canvas.width = Math.round(rect.width * dpr);
-        canvas.height = Math.round(rect.height * dpr);
-      }
-    }
-
-    function renderBattleScene(timestamp) {
-      const canvas = document.getElementById('battleCanvas');
-      if (!canvas) return;
-      resizeBattleCanvas();
-
-      const ctx = canvas.getContext('2d');
-      const W = canvas.width;
-      const H = canvas.height;
-      const dt = 0.016;
-      battleAnim.time += dt;
-
-      // Get current date battle stats
-      const cfg = getDailyConfig(state.selectedDate);
-      const maxHp = getMaxHpForMode(cfg.mode);
-      const dayExpenses = state.transactions
-        .filter(tx => tx.date === state.selectedDate && tx.source === 'battle')
-        .reduce((sum, tx) => sum + tx.amount, 0);
-      const currentHp = maxHp - dayExpenses;
+<!-- ... existing code ... -->
+      const currentHp = maxHp - totalDamage;
       const hpRatio = currentHp / maxHp;
 
-      const isPinch = currentHp > 0 && hpRatio < 0.2;
+      const isPinch = maxHp > 0 && currentHp > 0 && hpRatio < 0.2;
       const isDefeated = currentHp < 0;
       const isFinalized = cfg.finalized;
       const isVictory = isFinalized && currentHp >= 0;
       const isBattleLoss = isFinalized && currentHp < 0;
 
       ctx.save();
-
-      // Screen shake on hit
-      if (battleAnim.screenShake > 0.1) {
-        const sx = (Math.random() - 0.5) * battleAnim.screenShake * (W / 350);
-        const sy = (Math.random() - 0.5) * battleAnim.screenShake * (W / 350);
-        ctx.translate(sx, sy);
-        battleAnim.screenShake *= 0.85;
-      }
-
-      // 1. HD-2D Layered Background (Sky, Distant Mountains, Ruins, Battle Floor)
+<!-- ... existing code ... -->
       const skyGrad = ctx.createLinearGradient(0, 0, 0, H * 0.62);
       if (cfg.mode === 'trip') {
         // Gilgamesh Big Bridge sunset/twilight sky
         skyGrad.addColorStop(0, '#1e1b4b');
         skyGrad.addColorStop(0.55, '#581c87');
         skyGrad.addColorStop(1, '#b45309');
+      } else if (cfg.mode === 'holiday') {
+        // Holiday calm meadow twilight sky
+        skyGrad.addColorStop(0, '#0f172a');
+        skyGrad.addColorStop(0.55, '#134e4a');
+        skyGrad.addColorStop(1, '#2dd4bf');
       } else {
         // Behemoth Cavern / Crystal Plains night sky
         skyGrad.addColorStop(0, '#050816');
@@ -1135,311 +162,60 @@
       }
       ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, W, H);
-
-      // Distant Pixel Stars / Clouds
-      ctx.fillStyle = 'rgba(255,255,255,0.45)';
-      for (let i = 0; i < 18; i++) {
-        const starX = ((i * 73 + battleAnim.time * 4) % 100) / 100 * W;
-        const starY = ((i * 29) % 42) / 100 * H;
-        const sz = (i % 3 === 0) ? 2.5 : 1.5;
-        ctx.fillRect(starX, starY, sz, sz);
-      }
-
-      // Distant Silhouette Peaks / Bridge Pillars
-      ctx.fillStyle = cfg.mode === 'trip' ? '#2e1065' : '#0f172a';
-      ctx.beginPath();
-      ctx.moveTo(0, H * 0.58);
-      ctx.lineTo(W * 0.18, H * 0.34);
-      ctx.lineTo(W * 0.38, H * 0.52);
-      ctx.lineTo(W * 0.62, H * 0.30);
-      ctx.lineTo(W * 0.85, H * 0.48);
-      ctx.lineTo(W, H * 0.36);
-      ctx.lineTo(W, H * 0.62);
-      ctx.lineTo(0, H * 0.62);
-      ctx.closePath();
-      ctx.fill();
-
+<!-- ... existing code ... -->
       // Perspective RPG Battle Floor
       const floorGrad = ctx.createLinearGradient(0, H * 0.56, 0, H);
       if (cfg.mode === 'trip') {
         floorGrad.addColorStop(0, '#451a03');
         floorGrad.addColorStop(1, '#1c0a00');
+      } else if (cfg.mode === 'holiday') {
+        floorGrad.addColorStop(0, '#065f46');
+        floorGrad.addColorStop(1, '#022c22');
       } else {
         floorGrad.addColorStop(0, '#1e293b');
         floorGrad.addColorStop(1, '#090d16');
       }
       ctx.fillStyle = floorGrad;
       ctx.fillRect(0, H * 0.56, W, H * 0.44);
-
-      // Subtle perspective stone grid lines on floor
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-      ctx.lineWidth = Math.max(1, W / 400);
-      for (let row = 1; row <= 4; row++) {
-        const y = H * (0.56 + row * 0.11);
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(W, y);
-        ctx.stroke();
-      }
-
-      // Ambient floating magic motes
-      battleAnim.particles.forEach(p => {
-        p.y += p.speedY;
-        if (p.y < 0.1) p.y = 0.92;
-        ctx.fillStyle = `hsla(${p.hue}, 90%, 70%, ${p.alpha})`;
-        ctx.fillRect(p.x * W, p.y * H, p.size * (W / 320), p.size * (W / 320));
-      });
-
-      // 2. DRAW ENEMY ON LEFT SIDE
-      const unitScale = W / 360;
-      const enemyPx = Math.max(2.5, 4.3 * unitScale);
-      let enemyLungeX = 0;
-      if (battleAnim.enemyAttackTimer > 0) {
-        enemyLungeX = Math.sin(battleAnim.enemyAttackTimer * Math.PI) * (W * 0.22);
-        battleAnim.enemyAttackTimer = Math.max(0, battleAnim.enemyAttackTimer - dt * 2.4);
-      }
-
-      const enemyIdleY = Math.sin(battleAnim.time * 3.4) * (3.5 * unitScale);
-      const enemyIdleX = Math.cos(battleAnim.time * 1.7) * (2 * unitScale);
-      const enemyBaseX = W * 0.09 + enemyIdleX + enemyLungeX;
-      const enemyBaseY = H * 0.25 + enemyIdleY;
-
-      // Enemy Ground Shadow
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
-      ctx.beginPath();
-      ctx.ellipse(enemyBaseX + 12 * enemyPx, H * 0.78, 11 * enemyPx, 2.6 * enemyPx, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // If Victory achieved, enemy fades/dissolves with defeated flicker
-      ctx.save();
-      if (isVictory) {
-        ctx.globalAlpha = 0.25 + Math.abs(Math.sin(battleAnim.time * 8)) * 0.2;
-      }
+<!-- ... existing code ... -->
       if (cfg.mode === 'trip') {
         drawPixelMatrix(ctx, SPRITES.gilgamesh, PALETTES.gilgamesh, enemyBaseX, enemyBaseY, enemyPx, false);
         // Animated gleaming katana aura for Gilgamesh
         const bladeGlow = Math.sin(battleAnim.time * 6) * 0.3 + 0.5;
         ctx.fillStyle = `rgba(250, 204, 21, ${bladeGlow})`;
         ctx.fillRect(enemyBaseX + 21 * enemyPx, enemyBaseY + 7 * enemyPx, enemyPx * 1.5, enemyPx * 4);
+      } else if (cfg.mode === 'holiday') {
+        const slimeBounceY = Math.abs(Math.sin(battleAnim.time * 4.2)) * (6 * unitScale);
+        drawPixelMatrix(ctx, SPRITES.slime, PALETTES.slime, enemyBaseX + 4 * enemyPx, enemyBaseY + 11 * enemyPx - slimeBounceY, enemyPx * 1.15, false);
       } else {
         drawPixelMatrix(ctx, SPRITES.behemoth, PALETTES.behemoth, enemyBaseX, enemyBaseY + 2 * enemyPx, enemyPx, false);
       }
       ctx.restore();
-
-      // 3. DRAW 4-PERSON PARTY ON RIGHT SIDE (Staggered FF Formation)
-      const partyMembers = [
-        { key: 'knight', offsetX: 0.66, offsetY: 0.31, phase: 0 },
-        { key: 'monk', offsetX: 0.73, offsetY: 0.43, phase: 1.4 },
-        { key: 'blackMage', offsetX: 0.80, offsetY: 0.55, phase: 2.8 },
-        { key: 'whiteMage', offsetX: 0.86, offsetY: 0.66, phase: 4.1 }
-      ];
-
-      const charPx = Math.max(2.0, 3.1 * unitScale);
-      if (battleAnim.partyHitTimer > 0) {
-        battleAnim.partyHitTimer = Math.max(0, battleAnim.partyHitTimer - dt * 2.5);
-      }
-
-      partyMembers.forEach((member, idx) => {
-        // Continuous FF active combat bobbing & mini-step forward
-        const cycle = (battleAnim.time * 3.2 + member.phase) % (Math.PI * 2);
-        const stepForward = (!isDefeated && !isBattleLoss && Math.sin(cycle) > 0.88) ? -8 * unitScale : 0;
-        const bobY = isDefeated || isBattleLoss
-          ? 6 * unitScale // slumped down when defeated
-          : isPinch
-            ? Math.abs(Math.sin(battleAnim.time * 7 + idx)) * (2.5 * unitScale) + 3 * unitScale // kneeling/panting
-            : Math.sin(battleAnim.time * 5 + member.phase) * (2.4 * unitScale);
-
-        const recoilX = battleAnim.partyHitTimer > 0
-          ? Math.sin(battleAnim.partyHitTimer * Math.PI * 4) * (5 * unitScale)
-          : 0;
-
-        const pxX = W * member.offsetX + stepForward + recoilX;
-        const pxY = H * member.offsetY + bobY;
-
-        // Character Ground Shadow
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-        ctx.beginPath();
-        ctx.ellipse(pxX + 7 * charPx, H * member.offsetY + 15.5 * charPx, 6 * charPx, 1.8 * charPx, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.save();
-        if (isDefeated || isBattleLoss) {
-          ctx.globalAlpha = 0.55;
-        }
-        // Flash white/red when hit
-        if (battleAnim.partyHitTimer > 0.4 && Math.floor(battleAnim.partyHitTimer * 20) % 2 === 0) {
-          ctx.filter = 'brightness(2.2) sepia(1) hue-rotate(-50deg)';
-        } else if (isPinch) {
-          // Slight red/amber pulse tint on low HP
-          ctx.filter = 'saturate(1.3)';
-        }
-
-        drawPixelMatrix(ctx, SPRITES[member.key], PALETTES[member.key], pxX, pxY, charPx, false);
-        ctx.restore();
-
-        // Pinch sweat/warning icon above party members
-        if (isPinch && !isDefeated && Math.sin(battleAnim.time * 8 + idx) > 0) {
-          ctx.fillStyle = '#38bdf8';
-          ctx.fillRect(pxX + 12 * charPx, pxY - 2 * charPx, charPx, charPx * 1.5);
-        }
-
-        // Subtle weapon slash / magic sparkle during idle fight
-        if (!isDefeated && !isBattleLoss && Math.sin(cycle) > 0.92) {
-          ctx.strokeStyle = idx === 2 ? '#a855f7' : idx === 3 ? '#34d399' : '#38bdf8';
-          ctx.lineWidth = 2 * unitScale;
-          ctx.beginPath();
-          ctx.arc(pxX - 3 * charPx, pxY + 7 * charPx, 5 * charPx, Math.PI * 0.7, Math.PI * 1.4);
-          ctx.stroke();
-        }
-      });
-
-      // 4. Slash Effects & Floating Damage Numbers
-      battleAnim.slashEffects.forEach((s, i) => {
-        s.progress += dt * 4;
-        if (s.progress >= 1) {
-          battleAnim.slashEffects.splice(i, 1);
-          return;
-        }
-        ctx.save();
-        ctx.strokeStyle = `rgba(147, 197, 253, ${1 - s.progress})`;
-        ctx.lineWidth = 4 * unitScale;
-        ctx.beginPath();
-        ctx.moveTo((s.x - 0.08) * W, (s.y - 0.12) * H);
-        ctx.lineTo((s.x + 0.08) * W, (s.y + 0.12) * H);
-        ctx.stroke();
-        ctx.restore();
-      });
-
-      battleAnim.floatingTexts.forEach((ft, i) => {
-        ft.y += ft.vy;
-        ft.alpha -= dt * 0.75;
-        if (ft.alpha <= 0) {
-          battleAnim.floatingTexts.splice(i, 1);
-          return;
-        }
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, ft.alpha);
-        ctx.font = `bold ${Math.round(18 * unitScale)}px "DotGothic16", monospace`;
-        ctx.fillStyle = '#090d16';
-        ctx.fillText(ft.text, ft.x * W + 2, ft.y * H + 2);
-        ctx.fillStyle = ft.color;
-        ctx.fillText(ft.text, ft.x * W, ft.y * H);
-        ctx.restore();
-      });
-
-      // 5. Pinch Screen Vignette
-      if (isPinch && !isFinalized) {
-        const pulse = 0.15 + Math.abs(Math.sin(battleAnim.time * 5)) * 0.22;
-        const vig = ctx.createRadialGradient(W / 2, H / 2, W * 0.25, W / 2, H / 2, W * 0.65);
-        vig.addColorStop(0, 'rgba(239, 68, 68, 0)');
-        vig.addColorStop(1, `rgba(220, 38, 38, ${pulse})`);
-        ctx.fillStyle = vig;
-        ctx.fillRect(0, 0, W, H);
-      }
-
-      // 6. Finalized Victory / Defeat Banner Overlay
-      if (isFinalized) {
-        ctx.fillStyle = isVictory ? 'rgba(6, 24, 68, 0.68)' : 'rgba(30, 5, 15, 0.76)';
-        ctx.fillRect(0, H * 0.30, W, H * 0.40);
-
-        ctx.strokeStyle = isVictory ? '#facc15' : '#60a5fa';
-        ctx.lineWidth = 2.5 * unitScale;
-        ctx.strokeRect(W * 0.08, H * 0.32, W * 0.84, H * 0.36);
-
-        ctx.textAlign = 'center';
-        ctx.font = `bold ${Math.round(22 * unitScale)}px "DotGothic16", monospace`;
-        ctx.fillStyle = isVictory ? '#fde047' : '#93c5fd';
-        ctx.fillText(isVictory ? '★ VICTORY! 勝利 ★' : '💀 DEFEAT... 敗北', W / 2, H * 0.49);
-
-        ctx.font = `${Math.round(11 * unitScale)}px "DotGothic16", monospace`;
-        ctx.fillStyle = '#f8fafc';
-        ctx.fillText(
-          isVictory
-            ? `残予算 ${currentHp.toLocaleString()}円 で防衛成功！`
-            : `予算オーバー (${currentHp.toLocaleString()}円)...`,
-          W / 2,
-          H * 0.61
-        );
-        ctx.textAlign = 'left';
-      }
-
-      ctx.restore();
-      requestAnimationFrame(renderBattleScene);
-    }
-
-    /**
-     * =========================================================================
-     * UI RENDERING & EVENT BINDINGS
-     * =========================================================================
-     */
-
-    function applyTheme(themeKey) {
-      state.theme = themeKey;
-      if (themeKey === 'classic') {
-        document.documentElement.removeAttribute('data-theme');
-      } else {
-        document.documentElement.setAttribute('data-theme', themeKey);
-      }
-      document.querySelectorAll('[data-theme-choice]').forEach(btn => {
-        const isSelected = btn.getAttribute('data-theme-choice') === themeKey;
-        btn.style.boxShadow = isSelected ? '0 0 0 2px #facc15' : 'none';
-      });
-      saveState();
-    }
-
-    function switchTab(tabName) {
-      state.activeTab = tabName;
-      ['battle', 'assets', 'settings'].forEach(name => {
-        const el = document.getElementById(`screen-${name}`);
-        if (name === tabName) {
-          el.classList.remove('hidden');
-          el.classList.add('flex');
-        } else {
-          el.classList.add('hidden');
-          el.classList.remove('flex');
-        }
-      });
-
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        const active = btn.getAttribute('data-nav') === tabName;
-        btn.style.background = active ? 'rgba(255, 255, 255, 0.16)' : 'transparent';
-        btn.style.border = active ? '1px solid rgba(255, 255, 255, 0.35)' : '1px solid transparent';
-        btn.style.color = active ? '#fde047' : '#cbd5e1';
-      });
-
-      processAutoFixedCosts();
-      renderAll();
-    }
-
-    // Render Screen 1: Daily Battle
-    function renderBattleScreen() {
-      const dateStr = state.selectedDate;
-      const cfg = getDailyConfig(dateStr);
-      const maxHp = getMaxHpForMode(cfg.mode);
-
-      document.getElementById('currentDateLabel').textContent = formatJapaneseDate(dateStr);
-
-      // Battle records for selected date
-      const dayTxs = state.transactions.filter(
-        tx => tx.date === dateStr && tx.source === 'battle'
-      );
+<!-- ... existing code ... -->
       const totalDamage = dayTxs.reduce((sum, tx) => sum + tx.amount, 0);
       const currentHp = maxHp - totalDamage;
       const hpRatio = currentHp / maxHp;
-      const isPinch = currentHp > 0 && hpRatio < 0.2;
+      const isPinch = maxHp > 0 && currentHp > 0 && hpRatio < 0.2;
 
       // Enemy & Mode UI
       const isTrip = cfg.mode === 'trip';
-      document.getElementById('enemyNameLabel').textContent = isTrip ? 'ギルガメッシュ' : 'ベヒーモス';
-      document.getElementById('enemyTypeTag').textContent = isTrip ? '出張日' : '出社日';
+      const isHoliday = cfg.mode === 'holiday';
+      const isOffice = !isTrip && !isHoliday;
+      document.getElementById('enemyNameLabel').textContent =
+        isTrip ? 'ギルガメッシュ' : isHoliday ? 'スライム' : 'ベヒーモス';
+      document.getElementById('enemyTypeTag').textContent =
+        isTrip ? '出張日' : isHoliday ? '休日' : '出社日';
 
       // Mode Toggle Button Styling
       const btnOffice = document.getElementById('btnModeOffice');
       const btnTrip = document.getElementById('btnModeTrip');
-      btnOffice.style.background = !isTrip ? 'rgba(56, 189, 248, 0.24)' : 'rgba(15, 23, 42, 0.7)';
-      btnOffice.style.borderColor = !isTrip ? '#38bdf8' : 'rgba(255,255,255,0.2)';
+      const btnHoliday = document.getElementById('btnModeHoliday');
+      btnOffice.style.background = isOffice ? 'rgba(56, 189, 248, 0.24)' : 'rgba(15, 23, 42, 0.7)';
+      btnOffice.style.borderColor = isOffice ? '#38bdf8' : 'rgba(255,255,255,0.2)';
       btnTrip.style.background = isTrip ? 'rgba(251, 191, 36, 0.24)' : 'rgba(15, 23, 42, 0.7)';
       btnTrip.style.borderColor = isTrip ? '#fbbf24' : 'rgba(255,255,255,0.2)';
+      btnHoliday.style.background = isHoliday ? 'rgba(52, 211, 153, 0.24)' : 'rgba(15, 23, 42, 0.7)';
+      btnHoliday.style.borderColor = isHoliday ? '#34d399' : 'rgba(255,255,255,0.2)';
 
       // HP Numeric & Bar
       const hpLabel = document.getElementById('hpNumericLabel');
@@ -1451,6 +227,10 @@
       if (currentHp < 0) {
         hpLabel.className = 'font-bold text-xs truncate amt-minus';
         hpBar.style.width = '0%';
+      } else if (maxHp === 0) {
+        hpLabel.className = 'font-bold text-xs truncate text-emerald-300';
+        hpBar.style.width = '100%';
+        hpBar.className = 'h-full transition-all duration-300 bg-emerald-400';
       } else {
         hpLabel.className = `font-bold text-xs truncate ${isPinch ? 'text-red-400' : 'text-emerald-300'}`;
         const pct = Math.max(0, Math.min(100, (currentHp / maxHp) * 100));
@@ -1459,310 +239,7 @@
           isPinch ? 'bg-red-500' : pct <= 50 ? 'bg-amber-400' : 'bg-emerald-400'
         }`;
       }
-
-      if (isPinch && !cfg.finalized) {
-        battleFrame.classList.add('pinch-border');
-        pinchBadge.classList.remove('hidden');
-      } else {
-        battleFrame.classList.remove('pinch-border');
-        pinchBadge.classList.add('hidden');
-      }
-
-      // Category selector styling
-      const catLunch = document.getElementById('catLunch');
-      const catDinner = document.getElementById('catDinner');
-      const isLunch = state.selectedCategory === 'lunch';
-      catLunch.style.background = isLunch ? 'rgba(59, 130, 246, 0.35)' : 'rgba(15, 23, 42, 0.75)';
-      catLunch.style.borderColor = isLunch ? '#60a5fa' : 'rgba(255,255,255,0.2)';
-      catDinner.style.background = !isLunch ? 'rgba(59, 130, 246, 0.35)' : 'rgba(15, 23, 42, 0.75)';
-      catDinner.style.borderColor = !isLunch ? '#60a5fa' : 'rgba(255,255,255,0.2)';
-
-      // Today Damage Log
-      document.getElementById('todayTotalDamage').textContent =
-        totalDamage > 0 ? `-${totalDamage.toLocaleString()}円` : '0円';
-
-      const logList = document.getElementById('todayLogList');
-      if (dayTxs.length === 0) {
-        logList.innerHTML = `<div class="text-center text-[11px] text-slate-400 py-2 font-pixel">まだダメージを受けていません</div>`;
-      } else {
-        logList.innerHTML = dayTxs
-          .map(
-            tx => `
-            <div class="ff-subpanel px-2.5 py-1.5 flex items-center justify-between gap-2 text-xs">
-              <div class="flex items-center gap-1.5 min-w-0">
-                <span>${tx.category === 'dinner' ? '🍽️' : '🍱'}</span>
-                <span class="font-pixel truncate text-slate-100">${escapeHtml(tx.name)}</span>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="font-pixel font-bold amt-minus">-${tx.amount.toLocaleString()}円</span>
-                ${
-                  !cfg.finalized
-                    ? `<button type="button" data-del-tx="${tx.id}" class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 hover:bg-red-500/40 text-slate-300">削除</button>`
-                    : ''
-                }
-              </div>
-            </div>
-          `
-          )
-          .join('');
-      }
-
-      // Finalize Status & Locking
-      const statusPill = document.getElementById('dayStatusPill');
-      const finalizeBtn = document.getElementById('btnFinalizeDay');
-      const finalizeText = document.getElementById('finalizeBtnText');
-      const dealBtn = document.getElementById('btnDealDamage');
-
-      if (cfg.finalized) {
-        const won = currentHp >= 0;
-        statusPill.textContent = won ? '確定済: 勝利' : '確定済: 敗北';
-        statusPill.className = won
-          ? 'font-pixel text-[10px] px-2 py-0.2 rounded bg-amber-500/25 border border-amber-400/50 text-amber-200'
-          : 'font-pixel text-[10px] px-2 py-0.2 rounded bg-blue-500/25 border border-blue-400/50 text-blue-200';
-        finalizeText.textContent = '確定を解除して再編集する';
-        finalizeBtn.className =
-          'rpg-btn w-full py-2.5 px-3 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-pixel text-xs font-bold border border-white/30 flex items-center justify-center gap-2';
-        dealBtn.disabled = true;
-        dealBtn.classList.add('opacity-40', 'pointer-events-none');
-      } else {
-        statusPill.textContent = '戦闘中';
-        statusPill.className =
-          'font-pixel text-[10px] px-2 py-0.2 rounded bg-sky-500/20 border border-sky-400/40 text-sky-200';
-        finalizeText.textContent = '1日の入力を確定する';
-        finalizeBtn.className =
-          'rpg-btn w-full py-2.5 px-3 rounded-lg bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 text-slate-950 font-pixel text-sm font-extrabold border border-yellow-200 shadow-md flex items-center justify-center gap-2';
-        dealBtn.disabled = false;
-        dealBtn.classList.remove('opacity-40', 'pointer-events-none');
-      }
-    }
-
-    // Render Screen 2: Total Assets & Monthly Ledger
-    function renderAssetsScreen() {
-      // Cumulative Totals across all records
-      let totalIncome = 0;
-      let totalExpense = 0;
-
-      state.transactions.forEach(tx => {
-        if (tx.type === 'income') {
-          totalIncome += tx.amount;
-        } else {
-          totalExpense += tx.amount;
-        }
-      });
-
-      const netAssets = totalIncome - totalExpense;
-
-      const assetsEl = document.getElementById('totalAssetsValue');
-      assetsEl.textContent = formatYen(netAssets, true);
-      assetsEl.className = `font-pixel text-2xl sm:text-3xl font-bold mt-0.5 ${
-        netAssets >= 0 ? 'amt-plus' : 'amt-minus'
-      }`;
-
-      document.getElementById('totalIncomeValue').textContent = `+${totalIncome.toLocaleString()}円`;
-      document.getElementById('totalExpenseValue').textContent = `-${totalExpense.toLocaleString()}円`;
-
-      // Extra Entry Tab styling
-      const tabPotion = document.getElementById('tabPotion');
-      const tabExtra = document.getElementById('tabExtraDamage');
-      const addExtraBtn = document.getElementById('btnAddExtraRecord');
-      const isPotion = state.extraMode === 'potion';
-
-      tabPotion.style.background = isPotion ? 'rgba(239, 68, 68, 0.28)' : 'rgba(15, 23, 42, 0.75)';
-      tabPotion.style.borderColor = isPotion ? '#f87171' : 'rgba(255,255,255,0.2)';
-      tabExtra.style.background = !isPotion ? 'rgba(59, 130, 246, 0.28)' : 'rgba(15, 23, 42, 0.75)';
-      tabExtra.style.borderColor = !isPotion ? '#60a5fa' : 'rgba(255,255,255,0.2)';
-
-      addExtraBtn.textContent = isPotion ? '🧪 ポーション使用' : '🔥 ダメージ追加';
-      addExtraBtn.className = isPotion
-        ? 'rpg-btn h-10 px-3.5 rounded-lg font-pixel text-xs font-bold text-white border border-rose-200 shrink-0 bg-gradient-to-b from-rose-500 to-rose-700'
-        : 'rpg-btn h-10 px-3.5 rounded-lg font-pixel text-xs font-bold text-white border border-blue-200 shrink-0 bg-gradient-to-b from-blue-500 to-blue-700';
-
-      // Month Selector & Monthly Breakdown
-      const [ymYear, ymMonth] = state.selectedMonth.split('-');
-      document.getElementById('monthSelectorLabel').textContent = `${ymYear}年${ymMonth}月`;
-
-      const monthTxs = state.transactions
-        .filter(tx => tx.date.startsWith(state.selectedMonth))
-        .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
-
-      let monthInc = 0;
-      let monthExp = 0;
-      monthTxs.forEach(tx => {
-        if (tx.type === 'income') monthInc += tx.amount;
-        else monthExp += tx.amount;
-      });
-      const monthNet = monthInc - monthExp;
-
-      document.getElementById('monthIncomeLabel').textContent = `+${monthInc.toLocaleString()}円`;
-      document.getElementById('monthExpenseLabel').textContent = `-${monthExp.toLocaleString()}円`;
-      const netEl = document.getElementById('monthNetLabel');
-      netEl.textContent = formatYen(monthNet, true);
-      netEl.className = `text-xs sm:text-sm font-bold truncate ${monthNet >= 0 ? 'amt-plus' : 'amt-minus'}`;
-
-      const listContainer = document.getElementById('monthlyHistoryList');
-      if (monthTxs.length === 0) {
-        listContainer.innerHTML = `<div class="text-center text-xs text-slate-400 py-4 font-pixel">この月の収支記録はありません</div>`;
-      } else {
-        listContainer.innerHTML = monthTxs
-          .map(tx => {
-            const isPlus = tx.type === 'income';
-            const badge =
-              tx.source === 'potion'
-                ? '🧪ポーション'
-                : tx.source === 'extra'
-                  ? '🔥追加ダメージ'
-                  : tx.source === 'fixed'
-                    ? '🔄固定費'
-                    : '⚔️バトル';
-            return `
-              <div class="ff-subpanel px-2.5 py-2 flex items-center justify-between gap-2">
-                <div class="min-w-0 flex-1">
-                  <div class="flex items-center gap-1.5">
-                    <span class="font-pixel text-[10px] px-1.5 py-0.2 rounded bg-white/10 text-slate-200 shrink-0">${badge}</span>
-                    <span class="text-[11px] font-pixel text-slate-400 shrink-0">${tx.date.slice(5).replace('-', '/')}</span>
-                  </div>
-                  <div class="text-xs font-bold text-white truncate mt-0.5">${escapeHtml(tx.name)}</div>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <span class="font-pixel text-xs sm:text-sm font-bold ${isPlus ? 'amt-plus' : 'amt-minus'}">
-                    ${isPlus ? '+' : '-'}${tx.amount.toLocaleString()}円
-                  </span>
-                  <button type="button" data-del-tx="${tx.id}" class="text-[10px] px-1.5 py-1 rounded bg-white/10 hover:bg-red-500/40 text-slate-300">削除</button>
-                </div>
-              </div>
-            `;
-          })
-          .join('');
-      }
-    }
-
-    // Render Screen 3: Settings
-    function renderSettingsScreen() {
-      const isInc = state.fixedFormType === 'income';
-      const btnInc = document.getElementById('fixedTypeIncome');
-      const btnExp = document.getElementById('fixedTypeExpense');
-
-      btnInc.style.background = isInc ? 'rgba(239, 68, 68, 0.3)' : 'rgba(15, 23, 42, 0.75)';
-      btnInc.style.borderColor = isInc ? '#f87171' : 'rgba(255,255,255,0.2)';
-      btnExp.style.background = !isInc ? 'rgba(59, 130, 246, 0.3)' : 'rgba(15, 23, 42, 0.75)';
-      btnExp.style.borderColor = !isInc ? '#60a5fa' : 'rgba(255,255,255,0.2)';
-
-      const container = document.getElementById('fixedListContainer');
-      if (state.fixedItems.length === 0) {
-        container.innerHTML = `<div class="text-center text-[11px] text-slate-400 py-2 font-pixel">登録された固定費はありません</div>`;
-      } else {
-        container.innerHTML = state.fixedItems
-          .map(item => {
-            const isPlus = item.type === 'income';
-            return `
-              <div class="ff-subpanel px-2.5 py-1.5 flex items-center justify-between gap-2">
-                <div class="min-w-0 flex-1">
-                  <div class="text-xs font-bold text-white truncate">${escapeHtml(item.name)}</div>
-                  <div class="font-pixel text-[10px] text-slate-400">毎月 ${item.dayOfMonth}日 自動発生</div>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <span class="font-pixel text-xs font-bold ${isPlus ? 'amt-plus' : 'amt-minus'}">
-                    ${isPlus ? '+' : '-'}${Number(item.amount).toLocaleString()}円
-                  </span>
-                  <button type="button" data-del-fixed="${item.id}" class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 hover:bg-red-500/40 text-slate-300">削除</button>
-                </div>
-              </div>
-            `;
-          })
-          .join('');
-      }
-    }
-
-    function renderAll() {
-      renderBattleScreen();
-      renderAssetsScreen();
-      renderSettingsScreen();
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    /**
-     * =========================================================================
-     * INITIALIZATION & EVENT LISTENERS
-     * =========================================================================
-     */
-    window.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      applyTheme(state.theme);
-
-      // Populate Fixed Day Select (1..31)
-      const daySelect = document.getElementById('fixedDayInput');
-      for (let d = 1; d <= 31; d++) {
-        const opt = document.createElement('option');
-        opt.value = d;
-        opt.textContent = `毎月 ${d}日`;
-        if (d === 25) opt.selected = true;
-        daySelect.appendChild(opt);
-      }
-
-      // Default Extra Date input to selectedDate
-      document.getElementById('extraDateInput').value = state.selectedDate;
-
-      // Run auto fixed cost generator
-      processAutoFixedCosts();
-      switchTab(state.activeTab || 'battle');
-
-      // --- Navigation Tabs ---
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        btn.addEventListener('click', () => {
-          switchTab(btn.getAttribute('data-nav'));
-        });
-      });
-
-      // --- Date Navigation (Screen 1) ---
-      document.getElementById('btnPrevDay').addEventListener('click', () => {
-        const d = parseDateStr(state.selectedDate);
-        d.setDate(d.getDate() - 1);
-        state.selectedDate = toDateStr(d);
-        state.selectedMonth = state.selectedDate.slice(0, 7);
-        document.getElementById('extraDateInput').value = state.selectedDate;
-        saveState();
-        renderAll();
-      });
-
-      document.getElementById('btnNextDay').addEventListener('click', () => {
-        const d = parseDateStr(state.selectedDate);
-        d.setDate(d.getDate() + 1);
-        state.selectedDate = toDateStr(d);
-        state.selectedMonth = state.selectedDate.slice(0, 7);
-        document.getElementById('extraDateInput').value = state.selectedDate;
-        saveState();
-        renderAll();
-      });
-
-      document.getElementById('btnToday').addEventListener('click', () => {
-        state.selectedDate = toDateStr(new Date());
-        state.selectedMonth = state.selectedDate.slice(0, 7);
-        document.getElementById('extraDateInput').value = state.selectedDate;
-        saveState();
-        renderAll();
-        showToast('本日の日付に戻りました');
-      });
-
-      // --- Work Mode Toggle (出社日 / 出張日) ---
-      document.getElementById('btnModeOffice').addEventListener('click', () => {
-        const cfg = getDailyConfig(state.selectedDate);
-        if (cfg.finalized) {
-          showToast('確定済みの日は変更できません');
-          return;
-        }
-        cfg.mode = 'office';
-        saveState();
-        renderBattleScreen();
-        showToast('出社日モード (HP:600 / VS ベヒーモス)');
-      });
-
+<!-- ... existing code ... -->
       document.getElementById('btnModeTrip').addEventListener('click', () => {
         const cfg = getDailyConfig(state.selectedDate);
         if (cfg.finalized) {
@@ -1775,284 +252,17 @@
         showToast('出張日モード (HP:1,800 / VS ギルガメッシュ)');
       });
 
+      document.getElementById('btnModeHoliday').addEventListener('click', () => {
+        const cfg = getDailyConfig(state.selectedDate);
+        if (cfg.finalized) {
+          showToast('確定済みの日は変更できません');
+          return;
+        }
+        cfg.mode = 'holiday';
+        saveState();
+        renderBattleScreen();
+        showToast('休日モード (HP:0 / 0円まで勝利 / VS スライム)');
+      });
+
       // --- Category Selection & Quick Amount Buttons ---
-      document.getElementById('catLunch').addEventListener('click', () => {
-        state.selectedCategory = 'lunch';
-        renderBattleScreen();
-      });
-
-      document.getElementById('catDinner').addEventListener('click', () => {
-        state.selectedCategory = 'dinner';
-        renderBattleScreen();
-      });
-
-      document.querySelectorAll('[data-quick]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.getElementById('battleAmountInput').value = btn.getAttribute('data-quick');
-        });
-      });
-
-      // --- Deal Damage (Record Daily Expense) ---
-      document.getElementById('btnDealDamage').addEventListener('click', () => {
-        const cfg = getDailyConfig(state.selectedDate);
-        if (cfg.finalized) {
-          showToast('この日は既に確定されています');
-          return;
-        }
-        const input = document.getElementById('battleAmountInput');
-        const amount = parseInt(input.value, 10);
-        if (!amount || amount <= 0) {
-          showToast('1円以上の金額を入力してください');
-          return;
-        }
-
-        const catLabel = state.selectedCategory === 'dinner' ? '夜ご飯' : '昼食';
-        state.transactions.push({
-          id: `tx_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-          date: state.selectedDate,
-          type: 'expense',
-          source: 'battle',
-          category: state.selectedCategory,
-          name: catLabel,
-          amount
-        });
-
-        input.value = '';
-        saveState();
-        triggerBattleDamageVisual(amount);
-        renderAll();
-      });
-
-      // --- Finalize / Unfinalize Day ---
-      document.getElementById('btnFinalizeDay').addEventListener('click', () => {
-        const cfg = getDailyConfig(state.selectedDate);
-        cfg.finalized = !cfg.finalized;
-        saveState();
-        renderBattleScreen();
-
-        if (cfg.finalized) {
-          const maxHp = getMaxHpForMode(cfg.mode);
-          const dmg = state.transactions
-            .filter(tx => tx.date === state.selectedDate && tx.source === 'battle')
-            .reduce((s, t) => s + t.amount, 0);
-          const rem = maxHp - dmg;
-          showToast(rem >= 0 ? '🎉 1日の入力を確定！勝利！' : '💀 1日の入力を確定！予算オーバー…');
-        } else {
-          showToast('確定を解除しました');
-        }
-      });
-
-      // --- Screen 2: Potion / Extra Damage ---
-      document.getElementById('tabPotion').addEventListener('click', () => {
-        state.extraMode = 'potion';
-        renderAssetsScreen();
-      });
-
-      document.getElementById('tabExtraDamage').addEventListener('click', () => {
-        state.extraMode = 'damage';
-        renderAssetsScreen();
-      });
-
-      document.getElementById('btnAddExtraRecord').addEventListener('click', () => {
-        const dateVal = document.getElementById('extraDateInput').value || state.selectedDate;
-        const nameVal = document.getElementById('extraNameInput').value.trim();
-        const amountVal = parseInt(document.getElementById('extraAmountInput').value, 10);
-
-        if (!nameVal) {
-          showToast('項目名を入力してください');
-          return;
-        }
-        if (!amountVal || amountVal <= 0) {
-          showToast('1円以上の金額を入力してください');
-          return;
-        }
-
-        const isPotion = state.extraMode === 'potion';
-        state.transactions.push({
-          id: `tx_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-          date: dateVal,
-          type: isPotion ? 'income' : 'expense',
-          source: isPotion ? 'potion' : 'extra',
-          name: nameVal,
-          amount: amountVal
-        });
-
-        document.getElementById('extraNameInput').value = '';
-        document.getElementById('extraAmountInput').value = '';
-        state.selectedMonth = dateVal.slice(0, 7);
-        saveState();
-        renderAll();
-        showToast(isPotion ? `🧪 ${nameVal} (+${amountVal.toLocaleString()}円) を記録！` : `🔥 ${nameVal} (-${amountVal.toLocaleString()}円) を記録！`);
-      });
-
-      // --- Screen 2: Month Switcher ---
-      document.getElementById('btnPrevMonth').addEventListener('click', () => {
-        const [y, m] = state.selectedMonth.split('-').map(Number);
-        const d = new Date(y, m - 2, 1);
-        state.selectedMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-        processAutoFixedCosts();
-        saveState();
-        renderAssetsScreen();
-      });
-
-      document.getElementById('btnNextMonth').addEventListener('click', () => {
-        const [y, m] = state.selectedMonth.split('-').map(Number);
-        const d = new Date(y, m, 1);
-        state.selectedMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-        processAutoFixedCosts();
-        saveState();
-        renderAssetsScreen();
-      });
-
-      // --- Global Delete Transaction Delegation ---
-      document.body.addEventListener('click', e => {
-        const delTxBtn = e.target.closest('[data-del-tx]');
-        if (delTxBtn) {
-          const id = delTxBtn.getAttribute('data-del-tx');
-          state.transactions = state.transactions.filter(tx => tx.id !== id);
-          saveState();
-          renderAll();
-          showToast('記録を削除しました');
-          return;
-        }
-
-        const delFixedBtn = e.target.closest('[data-del-fixed]');
-        if (delFixedBtn) {
-          const id = delFixedBtn.getAttribute('data-del-fixed');
-          state.fixedItems = state.fixedItems.filter(item => item.id !== id);
-          saveState();
-          renderSettingsScreen();
-          showToast('固定費設定を削除しました');
-        }
-      });
-
-      // --- Screen 3: Fixed Costs ---
-      document.getElementById('fixedTypeIncome').addEventListener('click', () => {
-        state.fixedFormType = 'income';
-        renderSettingsScreen();
-      });
-
-      document.getElementById('fixedTypeExpense').addEventListener('click', () => {
-        state.fixedFormType = 'expense';
-        renderSettingsScreen();
-      });
-
-      document.getElementById('btnAddFixedItem').addEventListener('click', () => {
-        const name = document.getElementById('fixedNameInput').value.trim();
-        const amount = parseInt(document.getElementById('fixedAmountInput').value, 10);
-        const dayOfMonth = parseInt(document.getElementById('fixedDayInput').value, 10);
-
-        if (!name) {
-          showToast('固定費の項目名を入力してください');
-          return;
-        }
-        if (!amount || amount <= 0) {
-          showToast('1円以上の金額を入力してください');
-          return;
-        }
-
-        state.fixedItems.push({
-          id: `fix_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-          type: state.fixedFormType,
-          name,
-          amount,
-          dayOfMonth
-        });
-
-        document.getElementById('fixedNameInput').value = '';
-        document.getElementById('fixedAmountInput').value = '';
-        processAutoFixedCosts();
-        saveState();
-        renderAll();
-        showToast(`固定費「${name}」を登録しました`);
-      });
-
-      // --- Screen 3: Theme Selector ---
-      document.querySelectorAll('[data-theme-choice]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          applyTheme(btn.getAttribute('data-theme-choice'));
-          showToast('ウィンドウの色合いを変更しました');
-        });
-      });
-
-      // --- Screen 3: Backup & Restore ---
-      document.getElementById('btnDownloadBackup').addEventListener('click', () => {
-        const jsonStr = JSON.stringify(state, null, 2);
-        const blob = new Blob([jsonStr], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `fantasy_ledger_backup_${toDateStr(new Date())}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('バックアップファイルを書き出しました');
-      });
-
-      document.getElementById('btnCopyBackup').addEventListener('click', () => {
-        const jsonStr = JSON.stringify(state);
-        const temp = document.createElement('textarea');
-        temp.value = jsonStr;
-        document.body.appendChild(temp);
-        temp.select();
-        try {
-          document.execCommand('copy');
-          showToast('クリップボードにJSONをコピーしました');
-        } catch (err) {
-          showToast('コピーに失敗しました');
-        }
-        document.body.removeChild(temp);
-      });
-
-      document.getElementById('backupFileInput').addEventListener('change', e => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = ev => {
-          document.getElementById('backupPasteArea').value = ev.target.result;
-          showToast('ファイルを読込みました。「復元する」を押してください');
-        };
-        reader.readAsText(file);
-      });
-
-      document.getElementById('btnRestoreBackup').addEventListener('click', () => {
-        const raw = document.getElementById('backupPasteArea').value.trim();
-        if (!raw) {
-          showToast('復元するJSONデータを指定してください');
-          return;
-        }
-        try {
-          const parsed = JSON.parse(raw);
-          if (!Array.isArray(parsed.transactions)) {
-            throw new Error('Invalid format');
-          }
-          showConfirm('現在のデータを上書きしてバックアップから復元しますか？', () => {
-            state = {
-              ...state,
-              ...parsed
-            };
-            applyTheme(state.theme || 'classic');
-            saveState();
-            renderAll();
-            document.getElementById('backupPasteArea').value = '';
-            showToast('バックアップから復元しました！');
-          });
-        } catch (err) {
-          showToast('JSONの形式が正しくありません');
-        }
-      });
-
-      document.getElementById('btnResetAllData').addEventListener('click', () => {
-        showConfirm('すべての収支データと固定費設定を完全に削除します。よろしいですか？', () => {
-          localStorage.removeItem(STORAGE_KEY);
-          location.reload();
-        });
-      });
-
-      // Start High-Resolution Battle Animation Loop
-      requestAnimationFrame(renderBattleScene);
-    });
-  </script>
-</body>
-</html>
+<!-- ... existing code ... -->
