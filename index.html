@@ -91,7 +91,7 @@
     max-width: 100vw;
     overflow: hidden;
     background-color: var(--bg-main);
-    padding-top: calc(env(safe-area-inset-top, 44px) + 14px);
+    padding-top: calc(env(safe-area-inset-top, 44px) + 12px);
     padding-left: env(safe-area-inset-left, 0px);
     padding-right: env(safe-area-inset-right, 0px);
     padding-bottom: 0;
@@ -104,14 +104,14 @@
     overflow-y: auto;
     overflow-x: hidden;
     overscroll-behavior-y: contain;
-    padding: 0 12px 12px 12px;
+    padding: 0 10px 8px 10px;
     -webkit-overflow-scrolling: touch;
   }
 
   .screen {
     display: none;
     flex-direction: column;
-    gap: 10px;
+    gap: 6px;
     width: 100%;
     max-width: 100%;
   }
@@ -123,19 +123,19 @@
     background: linear-gradient(180deg, var(--bg-panel-2) 0%, var(--bg-panel) 100%);
     border: 2px solid var(--border-light);
     border-radius: 8px;
-    box-shadow: inset 0 0 0 2px var(--border-mid), 0 4px 10px rgba(0, 0, 0, 0.45);
-    padding: 10px 12px;
+    box-shadow: inset 0 0 0 2px var(--border-mid), 0 3px 8px rgba(0, 0, 0, 0.45);
+    padding: 7px 10px;
     width: 100%;
     max-width: 100%;
     overflow: hidden;
   }
 
   .section-title {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 800;
     color: var(--accent);
-    letter-spacing: 0.04em;
-    margin-bottom: 8px;
+    letter-spacing: 0.03em;
+    margin-bottom: 5px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -163,17 +163,17 @@
     background: var(--bg-panel);
     border: 2px solid var(--border-light);
     border-radius: 8px;
-    padding: 6px 8px;
-    min-height: 44px;
+    padding: 4px 7px;
+    min-height: 38px;
   }
   .nav-arrow {
     background: var(--bg-panel-2);
     color: var(--text-main);
     border: 1.5px solid var(--border-light);
     border-radius: 6px;
-    min-width: 40px;
-    height: 34px;
-    font-size: 15px;
+    min-width: 36px;
+    height: 30px;
+    font-size: 14px;
     font-weight: 800;
     display: flex;
     align-items: center;
@@ -196,7 +196,7 @@
     justify-content: center;
   }
   .nav-date-text {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 800;
     white-space: nowrap;
     overflow: hidden;
@@ -208,7 +208,7 @@
     color: #111827;
     border: none;
     border-radius: 5px;
-    padding: 5px 8px;
+    padding: 4px 8px;
     font-size: 11px;
     font-weight: 800;
     white-space: nowrap;
@@ -223,12 +223,12 @@
   input[type="number"],
   select {
     font-size: 16px !important;
-    line-height: 1.3;
+    line-height: 1.25;
     background: #090d1a;
     color: var(--text-main);
     border: 1.5px solid var(--border-mid);
     border-radius: 6px;
-    padding: 8px 10px;
+    padding: 6px 10px;
     width: 100%;
     max-width: 100%;
     min-width: 0;
@@ -241,8 +241,8 @@
   .btn {
     border: 1.5px solid var(--border-light);
     border-radius: 6px;
-    padding: 9px 10px;
-    font-size: 13px;
+    padding: 7px 10px;
+    font-size: 12px;
     font-weight: 800;
     color: var(--text-main);
     background: var(--bg-panel-2);
@@ -274,12 +274,12 @@
     background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
     color: #fff;
     border-color: #bbf7d0;
-    font-size: 14px;
-    padding: 11px;
+    font-size: 13px;
+    padding: 9px;
   }
 
   .battle-card {
-    padding: 8px;
+    padding: 6px 8px;
     position: relative;
   }
   .battle-card.pinch-border {
@@ -287,11 +287,11 @@
     box-shadow: inset 0 0 12px rgba(239, 68, 68, 0.7), 0 0 12px rgba(239, 68, 68, 0.5);
   }
 
-  /* バトルシーン枠を低くコンパクトに */
+  /* バトルシーン枠を1画面に収まる高さに調整 */
   .canvas-wrap {
     position: relative;
     width: 100%;
-    height: 118px;
+    height: 92px;
     border-radius: 6px;
     overflow: hidden;
     border: 2px solid #090d1a;
@@ -306,25 +306,25 @@
   }
 
   .battle-hud {
-    margin-top: 6px;
+    margin-top: 5px;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 4px;
   }
   .hud-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 800;
   }
   .hp-bar-outer {
     width: 100%;
-    height: 13px;
+    height: 11px;
     background: #090d1a;
     border: 1.5px solid var(--border-light);
-    border-radius: 7px;
+    border-radius: 6px;
     overflow: hidden;
     position: relative;
   }
@@ -338,10 +338,10 @@
     display: none;
     background: rgba(220, 38, 38, 0.9);
     color: #fff;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 900;
     text-align: center;
-    padding: 3px 6px;
+    padding: 2px 6px;
     border-radius: 4px;
     animation: blinkPinch 0.8s infinite alternate;
   }
@@ -362,13 +362,13 @@
     background: #0d1326;
     border: 1.5px solid var(--border-mid);
     border-radius: 6px;
-    padding: 7px 4px;
+    padding: 5px 4px;
     color: var(--text-sub);
     font-size: 11px;
     font-weight: 800;
     text-align: center;
     cursor: pointer;
-    line-height: 1.25;
+    line-height: 1.2;
   }
   .mode-btn.active {
     background: var(--bg-panel-2);
@@ -380,22 +380,22 @@
     display: block;
     font-size: 10px;
     color: var(--accent);
-    margin-top: 2px;
+    margin-top: 1px;
   }
 
   .cat-group {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 6px;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
   .cat-btn {
     background: #0d1326;
     border: 1.5px solid var(--border-mid);
     border-radius: 6px;
-    padding: 8px 4px;
+    padding: 6px 4px;
     color: var(--text-sub);
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 800;
     cursor: pointer;
   }
@@ -407,7 +407,7 @@
 
   .input-action-row {
     display: flex;
-    gap: 8px;
+    gap: 6px;
     align-items: stretch;
   }
   .input-action-row input {
@@ -415,14 +415,14 @@
   }
   .input-action-row button {
     flex-shrink: 0;
-    padding: 0 14px;
+    padding: 0 12px;
   }
 
   /* 内部スクロールバーを出さず縦に展開 */
   .log-list {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
     overflow: visible;
   }
   .log-item {
@@ -433,7 +433,7 @@
     background: rgba(9, 13, 26, 0.7);
     border: 1px solid var(--border-mid);
     border-radius: 6px;
-    padding: 6px 8px;
+    padding: 5px 8px;
     font-size: 12px;
   }
   .log-item-left {
@@ -468,8 +468,8 @@
     color: #fff;
     border: none;
     border-radius: 4px;
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
     font-size: 12px;
     font-weight: 800;
     cursor: pointer;
@@ -478,13 +478,13 @@
   .asset-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 8px;
+    gap: 6px;
   }
   .asset-main-card {
     background: rgba(9, 13, 26, 0.65);
     border: 1.5px solid var(--border-mid);
     border-radius: 6px;
-    padding: 10px;
+    padding: 8px;
     text-align: center;
   }
   .asset-label {
@@ -494,25 +494,25 @@
     margin-bottom: 2px;
   }
   .asset-big-val {
-    font-size: 22px;
+    font-size: 20px;
     font-weight: 900;
     word-break: break-all;
   }
   .asset-sub-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: 6px;
   }
   .asset-sub-card {
     background: rgba(9, 13, 26, 0.65);
     border: 1px solid var(--border-mid);
     border-radius: 6px;
-    padding: 8px;
+    padding: 7px;
     text-align: center;
     min-width: 0;
   }
   .asset-sub-val {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 800;
     white-space: nowrap;
     overflow: hidden;
@@ -522,7 +522,7 @@
   .special-form {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
   }
   .special-inputs {
     display: grid;
@@ -532,7 +532,7 @@
   .special-btns {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: 6px;
   }
 
   .month-summary-bar {
@@ -540,24 +540,24 @@
     justify-content: space-between;
     align-items: center;
     background: rgba(9, 13, 26, 0.75);
-    padding: 8px 10px;
+    padding: 6px 10px;
     border-radius: 6px;
     border: 1px solid var(--border-mid);
-    margin-bottom: 8px;
-    font-size: 13px;
+    margin-bottom: 6px;
+    font-size: 12px;
     font-weight: 800;
   }
 
   .theme-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
+    gap: 6px;
   }
   .theme-btn {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 8px 10px;
+    padding: 7px 10px;
     border-radius: 6px;
     border: 1.5px solid var(--border-mid);
     background: #090d1a;
@@ -581,7 +581,7 @@
   .fixed-form {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
   }
   .fixed-row-2 {
     display: grid;
@@ -634,7 +634,7 @@
 
   .toast {
     position: fixed;
-    top: calc(env(safe-area-inset-top, 44px) + 20px);
+    top: calc(env(safe-area-inset-top, 44px) + 16px);
     left: 50%;
     transform: translateX(-50%) translateY(-20px);
     background: rgba(15, 23, 42, 0.96);
@@ -677,7 +677,7 @@
 
       <div class="rpg-box battle-card" id="battle-card">
         <div class="canvas-wrap">
-          <canvas id="battleCanvas" width="320" height="132"></canvas>
+          <canvas id="battleCanvas" width="320" height="104"></canvas>
         </div>
 
         <div class="battle-hud">
@@ -727,17 +727,16 @@
         </div>
       </div>
 
+      <button type="button" class="btn btn-confirm" style="width:100%;" id="btn-finalize-day">
+        1日の入力を確定する（勝敗判定）
+      </button>
+
       <div class="rpg-box">
         <div class="section-title">
           <span>📜 本日の行動ログ</span>
           <span id="daily-total-spent" class="amt-minus">-0円</span>
         </div>
         <div class="log-list" id="daily-log-list"></div>
-        <div style="margin-top: 10px;">
-          <button type="button" class="btn btn-confirm" style="width:100%;" id="btn-finalize-day">
-            1日の入力を確定する（勝敗判定）
-          </button>
-        </div>
       </div>
     </section>
 
@@ -779,7 +778,7 @@
 
       <div class="rpg-box">
         <div class="section-title"><span>📅 月別収支レポート</span></div>
-        <div class="nav-header" style="margin-bottom: 8px;">
+        <div class="nav-header" style="margin-bottom: 6px;">
           <button class="nav-arrow" id="btn-prev-month" aria-label="前の月">◀</button>
           <div class="nav-center">
             <div class="nav-date-text" id="month-label">2026年12月</div>
@@ -815,7 +814,7 @@
           </div>
         </div>
 
-        <div class="log-list" id="fixed-list" style="margin-top: 10px;"></div>
+        <div class="log-list" id="fixed-list" style="margin-top: 8px;"></div>
       </div>
 
       <div class="rpg-box">
@@ -838,7 +837,7 @@
 
       <div class="rpg-box">
         <div class="section-title"><span>💾 データのバックアップと復元</span></div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
           <button type="button" class="btn btn-primary" id="btn-export-json">📤 バックアップ保存</button>
           <button type="button" class="btn" id="btn-import-trigger">📥 データ復元</button>
           <input type="file" id="import-file-input" accept=".json,application/json" style="display:none;">
@@ -1048,7 +1047,7 @@
     const logList = document.getElementById('daily-log-list');
     logList.innerHTML = '';
     if (rec.entries.length === 0) {
-      logList.innerHTML = '<div style="font-size:12px; color:var(--text-sub); text-align:center; padding:8px;">まだダメージ（支出）はありません</div>';
+      logList.innerHTML = '<div style="font-size:11px; color:var(--text-sub); text-align:center; padding:2px 0;">まだダメージ（支出）はありません</div>';
     } else {
       rec.entries.forEach(item => {
         const div = document.createElement('div');
@@ -1138,7 +1137,7 @@
     const monthListEl = document.getElementById('month-log-list');
     monthListEl.innerHTML = '';
     if (monthItems.length === 0) {
-      monthListEl.innerHTML = '<div style="font-size:12px; color:var(--text-sub); text-align:center; padding:12px;">この月の記録はありません</div>';
+      monthListEl.innerHTML = '<div style="font-size:12px; color:var(--text-sub); text-align:center; padding:10px;">この月の記録はありません</div>';
     } else {
       monthItems.forEach(it => {
         const div = document.createElement('div');
@@ -1398,7 +1397,7 @@
 
   function triggerBattleHitEffect(dmgAmount) {
     hitFlashTimer = 18;
-    floatingDamages.push({ text: `-${dmgAmount}`, x: 235, y: 56, vy: -0.6, life: 55 });
+    floatingDamages.push({ text: `-${dmgAmount}`, x: 235, y: 46, vy: -0.55, life: 55 });
   }
 
   function drawOutlinedSprite(grid, palette, ox, oy, scale = 1, flipX = false) {
@@ -1497,8 +1496,8 @@
     const isPinch = (maxHp > 0 && currentHp < maxHp * 0.2) || (maxHp === 0 && currentHp < 0);
 
     const W = 320;
-    const H = 132;
-    const groundY = 74;
+    const H = 104;
+    const groundY = 56;
 
     const grad = ctx.createLinearGradient(0, 0, 0, H);
     grad.addColorStop(0, '#090d24');
@@ -1509,19 +1508,19 @@
     ctx.fillRect(0, 0, W, H);
 
     ctx.fillStyle = '#fef08a';
-    ctx.fillRect(35, 12, 2, 2);
-    ctx.fillRect(110, 8, 2, 2);
-    ctx.fillRect(210, 16, 2, 2);
-    ctx.fillRect(280, 10, 2, 2);
+    ctx.fillRect(35, 9, 2, 2);
+    ctx.fillRect(110, 6, 2, 2);
+    ctx.fillRect(210, 12, 2, 2);
+    ctx.fillRect(280, 7, 2, 2);
 
     ctx.fillStyle = '#1e2f66';
     ctx.beginPath();
     ctx.moveTo(0, groundY);
-    ctx.lineTo(55, 40);
+    ctx.lineTo(55, 29);
     ctx.lineTo(120, groundY);
-    ctx.lineTo(185, 44);
+    ctx.lineTo(185, 33);
     ctx.lineTo(260, groundY);
-    ctx.lineTo(320, 50);
+    ctx.lineTo(320, 38);
     ctx.lineTo(320, groundY);
     ctx.closePath();
     ctx.fill();
@@ -1529,7 +1528,7 @@
     ctx.fillStyle = '#1b3b32';
     ctx.fillRect(0, groundY, W, H - groundY);
     ctx.fillStyle = '#0f241e';
-    for (let y = groundY + 10; y < H; y += 14) ctx.fillRect(0, y, W, 2);
+    for (let y = groundY + 9; y < H; y += 12) ctx.fillRect(0, y, W, 2);
 
     if (hitFlashTimer > 0) {
       hitFlashTimer--;
@@ -1539,37 +1538,37 @@
       }
     }
 
-    const enemyBob = Math.round(Math.sin(animFrame * 0.08) * 1.5);
+    const enemyBob = Math.round(Math.sin(animFrame * 0.08) * 1.2);
     const enemyAttackShift = (animFrame % 160 < 14) ? 7 : 0;
 
     ctx.fillStyle = 'rgba(0,0,0,0.45)';
-    ctx.fillRect(36 + enemyAttackShift, 114, 58, 8);
+    ctx.fillRect(36 + enemyAttackShift, 92, 54, 6);
 
-    if (rec.mode === 'office') drawOutlinedSprite(SPRITE_BEHEMOTH, PAL, 30 + enemyAttackShift, 54 + enemyBob, 3.2, false);
-    else if (rec.mode === 'trip') drawOutlinedSprite(SPRITE_GILGAMESH, PAL, 28 + enemyAttackShift, 54 + enemyBob, 3.2, false);
-    else drawOutlinedSprite(SPRITE_SLIME, PAL, 46 + enemyAttackShift, 74 + enemyBob, 3.2, false);
+    if (rec.mode === 'office') drawOutlinedSprite(SPRITE_BEHEMOTH, PAL, 30 + enemyAttackShift, 41 + enemyBob, 2.5, false);
+    else if (rec.mode === 'trip') drawOutlinedSprite(SPRITE_GILGAMESH, PAL, 28 + enemyAttackShift, 41 + enemyBob, 2.5, false);
+    else drawOutlinedSprite(SPRITE_SLIME, PAL, 46 + enemyAttackShift, 58 + enemyBob, 2.5, false);
 
     const partyConfigs = [
-      { sprite: SPRITE_SOLDIER, x: 214, y: 46, phase: 0 },
-      { sprite: SPRITE_PALADIN, x: 252, y: 54, phase: 1.5 },
-      { sprite: SPRITE_MAGE,    x: 218, y: 80, phase: 3.0 },
-      { sprite: SPRITE_MONK,    x: 256, y: 88, phase: 4.5 }
+      { sprite: SPRITE_SOLDIER, x: 214, y: 34, phase: 0 },
+      { sprite: SPRITE_PALADIN, x: 252, y: 40, phase: 1.5 },
+      { sprite: SPRITE_MAGE,    x: 218, y: 63, phase: 3.0 },
+      { sprite: SPRITE_MONK,    x: 256, y: 69, phase: 4.5 }
     ];
 
     partyConfigs.forEach((p, idx) => {
       const stepX = isPinch ? Math.round(Math.sin(animFrame * 0.4 + p.phase) * 1.5) : Math.round(Math.cos(animFrame * 0.1 + p.phase) * 2);
-      const stepY = Math.round(Math.sin(animFrame * 0.12 + p.phase) * 1.2);
-      const winJump = (rec.finalized && currentHp >= 0) ? -Math.abs(Math.round(Math.sin(animFrame * 0.18 + idx) * 6)) : 0;
+      const stepY = Math.round(Math.sin(animFrame * 0.12 + p.phase) * 1.1);
+      const winJump = (rec.finalized && currentHp >= 0) ? -Math.abs(Math.round(Math.sin(animFrame * 0.18 + idx) * 5)) : 0;
 
       ctx.fillStyle = 'rgba(0,0,0,0.45)';
-      ctx.fillRect(p.x + 5, p.y + 34, 26, 5);
-      drawOutlinedSprite(p.sprite, PAL, p.x + stepX, p.y + stepY + winJump, 2.2, false);
+      ctx.fillRect(p.x + 4, p.y + 27, 22, 4);
+      drawOutlinedSprite(p.sprite, PAL, p.x + stepX, p.y + stepY + winJump, 1.75, false);
     });
 
     floatingDamages.forEach(fd => {
       fd.y += fd.vy;
       fd.life--;
-      ctx.font = 'bold 14px sans-serif';
+      ctx.font = 'bold 13px sans-serif';
       ctx.fillStyle = '#0B0D13';
       ctx.fillText(fd.text, fd.x + 1, fd.y + 1);
       ctx.fillStyle = '#FF4D5E';
@@ -1580,15 +1579,15 @@
     if (rec.finalized) {
       const isWin = currentHp >= 0;
       ctx.fillStyle = 'rgba(9, 13, 26, 0.8)';
-      ctx.fillRect(34, 10, 252, 28);
+      ctx.fillRect(36, 7, 248, 24);
       ctx.strokeStyle = isWin ? '#FBBF24' : '#EF4444';
       ctx.lineWidth = 2;
-      ctx.strokeRect(34, 10, 252, 28);
+      ctx.strokeRect(36, 7, 248, 24);
 
-      ctx.font = '900 14px sans-serif';
+      ctx.font = '900 13px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillStyle = isWin ? '#FDE047' : '#F87171';
-      ctx.fillText(isWin ? '★ VICTORY! 予算防衛成功 ★' : '💀 DEFEAT... 予算オーバー', 160, 29);
+      ctx.fillText(isWin ? '★ VICTORY! 予算防衛成功 ★' : '💀 DEFEAT... 予算オーバー', 160, 23);
       ctx.textAlign = 'left';
     }
 
