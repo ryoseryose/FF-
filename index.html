@@ -287,11 +287,11 @@
     box-shadow: inset 0 0 12px rgba(239, 68, 68, 0.7), 0 0 12px rgba(239, 68, 68, 0.5);
   }
 
-  /* バトルシーン枠を1画面に収まる高さに調整 */
+  /* バトルシーン枠を元の高さに復元 */
   .canvas-wrap {
     position: relative;
     width: 100%;
-    height: 92px;
+    height: 132px;
     border-radius: 6px;
     overflow: hidden;
     border: 2px solid #090d1a;
@@ -405,6 +405,11 @@
     border-color: #fff;
   }
 
+  .expense-inputs {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
   .input-action-row {
     display: flex;
     gap: 6px;
@@ -677,7 +682,7 @@
 
       <div class="rpg-box battle-card" id="battle-card">
         <div class="canvas-wrap">
-          <canvas id="battleCanvas" width="320" height="104"></canvas>
+          <canvas id="battleCanvas" width="320" height="148"></canvas>
         </div>
 
         <div class="battle-hud">
@@ -721,9 +726,12 @@
           <button type="button" class="cat-btn" data-cat="夜ご飯">夜ご飯</button>
           <button type="button" class="cat-btn" data-cat="その他">その他</button>
         </div>
-        <div class="input-action-row">
-          <input type="number" id="daily-amount-input" inputmode="numeric" placeholder="金額を入力 (円)" min="1">
-          <button type="button" class="btn btn-danger" id="btn-add-damage">ダメージ</button>
+        <div class="expense-inputs">
+          <input type="text" id="daily-memo-input" placeholder="内容（任意・例: コンビニ弁当）">
+          <div class="input-action-row">
+            <input type="number" id="daily-amount-input" inputmode="numeric" placeholder="金額を入力 (円)" min="1">
+            <button type="button" class="btn btn-danger" id="btn-add-damage">ダメージ</button>
+          </div>
         </div>
       </div>
 
@@ -1052,10 +1060,11 @@
       rec.entries.forEach(item => {
         const div = document.createElement('div');
         div.className = 'log-item';
+        const label = item.memo ? item.memo : `${item.cat}の支払い`;
         div.innerHTML = `
           <div class="log-item-left">
-            <span class="badge">${item.cat}</span>
-            <span class="log-name">${item.cat}の支払い</span>
+            <span class="badge">${escapeHtml(item.cat)}</span>
+            <span class="log-name">${escapeHtml(label)}</span>
           </div>
           <div class="log-right">
             <span class="amt-minus">-${item.amount.toLocaleString()}円</span>
@@ -1110,7 +1119,8 @@
     Object.entries(state.days).forEach(([dateStr, day]) => {
       if (dateStr.startsWith(selectedMonth)) {
         day.entries.forEach(e => {
-          monthItems.push({ date: dateStr, label: `${e.cat}`, amount: -e.amount, deletable: false });
+          const label = e.memo ? `${e.cat}：${e.memo}` : e.cat;
+          monthItems.push({ date: dateStr, label, amount: -e.amount, deletable: false });
         });
       }
     });
@@ -1260,17 +1270,21 @@
   });
 
   document.getElementById('btn-add-damage').addEventListener('click', () => {
-    const input = document.getElementById('daily-amount-input');
-    const val = parseInt(input.value, 10);
+    const memoInput = document.getElementById('daily-memo-input');
+    const amountInput = document.getElementById('daily-amount-input');
+    const memo = memoInput.value.trim();
+    const val = parseInt(amountInput.value, 10);
     if (!val || val <= 0) {
       showToast('1円以上の金額を入力してください');
       return;
     }
     const rec = getDayRecord(selectedDate);
-    rec.entries.push({ id: 'dmg_' + Date.now(), cat: selectedCategory, amount: val });
+    rec.entries.push({ id: 'dmg_' + Date.now(), cat: selectedCategory, memo, amount: val });
     rec.finalized = false;
-    input.value = '';
-    input.blur();
+    memoInput.value = '';
+    amountInput.value = '';
+    memoInput.blur();
+    amountInput.blur();
     triggerBattleHitEffect(val);
     saveState();
     renderAll();
@@ -1397,7 +1411,7 @@
 
   function triggerBattleHitEffect(dmgAmount) {
     hitFlashTimer = 18;
-    floatingDamages.push({ text: `-${dmgAmount}`, x: 235, y: 46, vy: -0.55, life: 55 });
+    floatingDamages.push({ text: `-${dmgAmount}`, x: 235, y: 66, vy: -0.6, life: 55 });
   }
 
   function drawOutlinedSprite(grid, palette, ox, oy, scale = 1, flipX = false) {
@@ -1496,8 +1510,8 @@
     const isPinch = (maxHp > 0 && currentHp < maxHp * 0.2) || (maxHp === 0 && currentHp < 0);
 
     const W = 320;
-    const H = 104;
-    const groundY = 56;
+    const H = 148;
+    const groundY = 80;
 
     const grad = ctx.createLinearGradient(0, 0, 0, H);
     grad.addColorStop(0, '#090d24');
@@ -1508,19 +1522,19 @@
     ctx.fillRect(0, 0, W, H);
 
     ctx.fillStyle = '#fef08a';
-    ctx.fillRect(35, 9, 2, 2);
-    ctx.fillRect(110, 6, 2, 2);
-    ctx.fillRect(210, 12, 2, 2);
-    ctx.fillRect(280, 7, 2, 2);
+    ctx.fillRect(35, 12, 2, 2);
+    ctx.fillRect(110, 8, 2, 2);
+    ctx.fillRect(210, 16, 2, 2);
+    ctx.fillRect(280, 10, 2, 2);
 
     ctx.fillStyle = '#1e2f66';
     ctx.beginPath();
     ctx.moveTo(0, groundY);
-    ctx.lineTo(55, 29);
+    ctx.lineTo(55, 42);
     ctx.lineTo(120, groundY);
-    ctx.lineTo(185, 33);
+    ctx.lineTo(185, 46);
     ctx.lineTo(260, groundY);
-    ctx.lineTo(320, 38);
+    ctx.lineTo(320, 54);
     ctx.lineTo(320, groundY);
     ctx.closePath();
     ctx.fill();
@@ -1528,7 +1542,7 @@
     ctx.fillStyle = '#1b3b32';
     ctx.fillRect(0, groundY, W, H - groundY);
     ctx.fillStyle = '#0f241e';
-    for (let y = groundY + 9; y < H; y += 12) ctx.fillRect(0, y, W, 2);
+    for (let y = groundY + 12; y < H; y += 16) ctx.fillRect(0, y, W, 2);
 
     if (hitFlashTimer > 0) {
       hitFlashTimer--;
@@ -1538,37 +1552,37 @@
       }
     }
 
-    const enemyBob = Math.round(Math.sin(animFrame * 0.08) * 1.2);
-    const enemyAttackShift = (animFrame % 160 < 14) ? 7 : 0;
+    const enemyBob = Math.round(Math.sin(animFrame * 0.08) * 1.5);
+    const enemyAttackShift = (animFrame % 160 < 14) ? 8 : 0;
 
     ctx.fillStyle = 'rgba(0,0,0,0.45)';
-    ctx.fillRect(36 + enemyAttackShift, 92, 54, 6);
+    ctx.fillRect(36 + enemyAttackShift, 128, 62, 8);
 
-    if (rec.mode === 'office') drawOutlinedSprite(SPRITE_BEHEMOTH, PAL, 30 + enemyAttackShift, 41 + enemyBob, 2.5, false);
-    else if (rec.mode === 'trip') drawOutlinedSprite(SPRITE_GILGAMESH, PAL, 28 + enemyAttackShift, 41 + enemyBob, 2.5, false);
-    else drawOutlinedSprite(SPRITE_SLIME, PAL, 46 + enemyAttackShift, 58 + enemyBob, 2.5, false);
+    if (rec.mode === 'office') drawOutlinedSprite(SPRITE_BEHEMOTH, PAL, 28 + enemyAttackShift, 60 + enemyBob, 2.8, false);
+    else if (rec.mode === 'trip') drawOutlinedSprite(SPRITE_GILGAMESH, PAL, 26 + enemyAttackShift, 60 + enemyBob, 2.8, false);
+    else drawOutlinedSprite(SPRITE_SLIME, PAL, 46 + enemyAttackShift, 82 + enemyBob, 2.8, false);
 
     const partyConfigs = [
-      { sprite: SPRITE_SOLDIER, x: 214, y: 34, phase: 0 },
-      { sprite: SPRITE_PALADIN, x: 252, y: 40, phase: 1.5 },
-      { sprite: SPRITE_MAGE,    x: 218, y: 63, phase: 3.0 },
-      { sprite: SPRITE_MONK,    x: 256, y: 69, phase: 4.5 }
+      { sprite: SPRITE_SOLDIER, x: 214, y: 48, phase: 0 },
+      { sprite: SPRITE_PALADIN, x: 254, y: 56, phase: 1.5 },
+      { sprite: SPRITE_MAGE,    x: 218, y: 88, phase: 3.0 },
+      { sprite: SPRITE_MONK,    x: 258, y: 96, phase: 4.5 }
     ];
 
     partyConfigs.forEach((p, idx) => {
-      const stepX = isPinch ? Math.round(Math.sin(animFrame * 0.4 + p.phase) * 1.5) : Math.round(Math.cos(animFrame * 0.1 + p.phase) * 2);
-      const stepY = Math.round(Math.sin(animFrame * 0.12 + p.phase) * 1.1);
-      const winJump = (rec.finalized && currentHp >= 0) ? -Math.abs(Math.round(Math.sin(animFrame * 0.18 + idx) * 5)) : 0;
+      const stepX = isPinch ? Math.round(Math.sin(animFrame * 0.4 + p.phase) * 1.8) : Math.round(Math.cos(animFrame * 0.1 + p.phase) * 2.2);
+      const stepY = Math.round(Math.sin(animFrame * 0.12 + p.phase) * 1.3);
+      const winJump = (rec.finalized && currentHp >= 0) ? -Math.abs(Math.round(Math.sin(animFrame * 0.18 + idx) * 6)) : 0;
 
       ctx.fillStyle = 'rgba(0,0,0,0.45)';
-      ctx.fillRect(p.x + 4, p.y + 27, 22, 4);
-      drawOutlinedSprite(p.sprite, PAL, p.x + stepX, p.y + stepY + winJump, 1.75, false);
+      ctx.fillRect(p.x + 5, p.y + 34, 24, 5);
+      drawOutlinedSprite(p.sprite, PAL, p.x + stepX, p.y + stepY + winJump, 2, false);
     });
 
     floatingDamages.forEach(fd => {
       fd.y += fd.vy;
       fd.life--;
-      ctx.font = 'bold 13px sans-serif';
+      ctx.font = 'bold 14px sans-serif';
       ctx.fillStyle = '#0B0D13';
       ctx.fillText(fd.text, fd.x + 1, fd.y + 1);
       ctx.fillStyle = '#FF4D5E';
@@ -1579,15 +1593,15 @@
     if (rec.finalized) {
       const isWin = currentHp >= 0;
       ctx.fillStyle = 'rgba(9, 13, 26, 0.8)';
-      ctx.fillRect(36, 7, 248, 24);
+      ctx.fillRect(36, 10, 248, 28);
       ctx.strokeStyle = isWin ? '#FBBF24' : '#EF4444';
       ctx.lineWidth = 2;
-      ctx.strokeRect(36, 7, 248, 24);
+      ctx.strokeRect(36, 10, 248, 28);
 
-      ctx.font = '900 13px sans-serif';
+      ctx.font = '900 14px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillStyle = isWin ? '#FDE047' : '#F87171';
-      ctx.fillText(isWin ? '★ VICTORY! 予算防衛成功 ★' : '💀 DEFEAT... 予算オーバー', 160, 23);
+      ctx.fillText(isWin ? '★ VICTORY! 予算防衛成功 ★' : '💀 DEFEAT... 予算オーバー', 160, 29);
       ctx.textAlign = 'left';
     }
 
