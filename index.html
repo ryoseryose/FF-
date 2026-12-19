@@ -1,786 +1,1822 @@
-元
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="apple-touch-icon" href="icon.png" />
-  <link rel="icon" href="icon.png" />
-  <title>RPG家計簿 - FANTASY LEDGER</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    :root {
-      --ff-bg-top: #0b1340;
-      --ff-bg-bottom: #040717;
-      --ff-border: #d8e6ff;
-      --ff-accent: #60a5fa;
-      --ff-text: #f8fafc;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100dvh;
-      background: linear-gradient(180deg, var(--ff-bg-top), var(--ff-bg-bottom));
-      color: var(--ff-text);
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
-      overflow-x: hidden;
-    }
-    .font-pixel { font-weight: 700; letter-spacing: 0.03em; }
-    .ff-window {
-      background: linear-gradient(180deg, rgba(16, 28, 86, 0.92), rgba(6, 11, 38, 0.96));
-      border: 2px solid var(--ff-border);
-      border-radius: 12px;
-      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.22), 0 6px 18px rgba(0,0,0,0.45);
-    }
-    .rpg-btn {
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid rgba(255,255,255,0.25);
-      color: #f8fafc;
-      cursor: pointer;
-    }
-    .rpg-btn:active { transform: scale(0.98); }
-    .amt-plus { color: #f87171; font-weight: 700; }
-    .amt-minus { color: #60a5fa; font-weight: 700; }
-    .pinch-frame {
-      border-color: #ef4444 !important;
-      animation: pinchPulse 0.9s infinite alternate;
-    }
-    @keyframes pinchPulse {
-      from { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
-      to { box-shadow: 0 0 18px 4px rgba(239, 68, 68, 0.75); }
-    }
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: calc(env(safe-area-inset-bottom) + 76px);
-      transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.95);
-      border: 1px solid var(--ff-border);
-      color: #fff;
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 12px;
-      z-index: 9999;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-      max-width: 92vw;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .toast.show { opacity: 1; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FF家計簿クエスト">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<title>FF家計簿クエスト</title>
+<style>
+  :root {
+    --bg-main: #0c1021;
+    --bg-panel: #161d3a;
+    --bg-panel-2: #1f2952;
+    --border-light: #e2e8f0;
+    --border-mid: #64748b;
+    --text-main: #f8fafc;
+    --text-sub: #94a3b8;
+    --accent: #f59e0b;
+    --accent-2: #38bdf8;
+    --plus-color: #ff4d5e;   /* プラス金額：赤文字 */
+    --minus-color: #38bdf8;  /* マイナス金額：青文字 */
+    --hp-green: #22c55e;
+    --hp-yellow: #eab308;
+    --hp-red: #ef4444;
+  }
+
+  /* テーマカラーバリエーション */
+  body.theme-royal {
+    --bg-main: #0c1021;
+    --bg-panel: #151d3b;
+    --bg-panel-2: #1e2952;
+    --border-light: #dbeafe;
+    --border-mid: #475569;
+    --accent: #fbbf24;
+  }
+  body.theme-crimson {
+    --bg-main: #1b0b12;
+    --bg-panel: #2d121e;
+    --bg-panel-2: #3f192a;
+    --border-light: #ffe4e6;
+    --border-mid: #881337;
+    --accent: #fb7185;
+  }
+  body.theme-emerald {
+    --bg-main: #071915;
+    --bg-panel: #0f2e26;
+    --bg-panel-2: #164237;
+    --border-light: #d1fae5;
+    --border-mid: #047857;
+    --accent: #34d399;
+  }
+  body.theme-slate {
+    --bg-main: #111317;
+    --bg-panel: #1e2229;
+    --bg-panel-2: #2a303a;
+    --border-light: #f1f5f9;
+    --border-mid: #4b5563;
+    --accent: #a78bfa;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+    touch-action: manipulation;
+  }
+
+  /* アプリ全体コンテナ（iPhone 17 Safe Area最適化） */
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 100vw;
+    height: 100dvh;
+    overflow: hidden;
+    /* 上部はタップしやすいようSafe Area + 14pxの余裕を持たせる */
+    padding-top: calc(env(safe-area-inset-top, 44px) + 14px);
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+    padding-bottom: 0;
+  }
+
+  /* メインスクロール領域 */
+  .main-view {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 0 12px 16px 12px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .screen {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 100%;
+  }
+  .screen.active {
+    display: flex;
+  }
+
+  /* クラシックRPG風ウィンドウ枠（はみ出し完全防止） */
+  .rpg-box {
+    background: linear-gradient(180deg, var(--bg-panel-2) 0%, var(--bg-panel) 100%);
+    border: 2px solid var(--border-light);
+    border-radius: 8px;
+    box-shadow: inset 0 0 0 2px var(--border-mid), 0 4px 10px rgba(0, 0, 0, 0.45);
+    padding: 10px 12px;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  /* 金額の色分け（プラスは赤・マイナスは青） */
+  .amt-plus {
+    color: var(--plus-color) !important;
+    font-weight: 800;
+  }
+  .amt-minus {
+    color: var(--minus-color) !important;
+    font-weight: 800;
+  }
+  .amt-zero {
+    color: var(--text-main);
+    font-weight: 800;
+  }
+
+  /* ナビゲーションバー（日付・月切替） */
+  .nav-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: var(--bg-panel);
+    border: 2px solid var(--border-light);
+    border-radius: 8px;
+    padding: 6px 8px;
+    min-height: 44px;
+  }
+  .nav-arrow {
+    background: var(--bg-panel-2);
+    color: var(--text-main);
+    border: 1.5px solid var(--border-light);
+    border-radius: 6px;
+    min-width: 40px;
+    height: 34px;
+    font-size: 15px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .nav-arrow:active {
+    transform: scale(0.95);
+    background: var(--accent);
+    color: #000;
+  }
+  .nav-center {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .nav-date-text {
+    font-size: 15px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .btn-today {
+    background: var(--accent);
+    color: #111827;
+    border: none;
+    border-radius: 5px;
+    padding: 5px 8px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .btn-today:active {
+    opacity: 0.8;
+  }
+
+  /* iPhone入力時ズーム防止（font-size: 16px必須） */
+  input[type="text"],
+  input[type="number"],
+  select {
+    font-size: 16px !important;
+    line-height: 1.3;
+    background: #090d1a;
+    color: var(--text-main);
+    border: 1.5px solid var(--border-mid);
+    border-radius: 6px;
+    padding: 8px 10px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    outline: none;
+  }
+  input:focus, select:focus {
+    border-color: var(--accent);
+  }
+
+  /* ボタン共通 */
+  .btn {
+    border: 1.5px solid var(--border-light);
+    border-radius: 6px;
+    padding: 9px 10px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text-main);
+    background: var(--bg-panel-2);
+    cursor: pointer;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn-primary {
+    background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+    color: #090d1a;
+    border-color: #fef3c7;
+  }
+  .btn-danger {
+    background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+    color: #fff;
+    border-color: #fecaca;
+  }
+  .btn-heal {
+    background: linear-gradient(180deg, #ec4899 0%, #be185d 100%);
+    color: #fff;
+    border-color: #fbcfe8;
+  }
+  .btn-confirm {
+    background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+    color: #fff;
+    border-color: #bbf7d0;
+    font-size: 14px;
+    padding: 11px;
+  }
+
+  /* ================= バトル画面専用 ================= */
+  .battle-card {
+    padding: 8px;
+    position: relative;
+  }
+  .battle-card.pinch-border {
+    border-color: #ef4444;
+    box-shadow: inset 0 0 12px rgba(239, 68, 68, 0.7), 0 0 12px rgba(239, 68, 68, 0.5);
+  }
+
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 2px solid #090d1a;
+    background: #0b1024;
+  }
+  canvas#battleCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  /* バトルステータスバー */
+  .battle-hud {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .hud-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .hp-bar-outer {
+    width: 100%;
+    height: 14px;
+    background: #090d1a;
+    border: 1.5px solid var(--border-light);
+    border-radius: 7px;
+    overflow: hidden;
+    position: relative;
+  }
+  .hp-bar-inner {
+    height: 100%;
+    width: 100%;
+    background: var(--hp-green);
+    transition: width 0.35s ease, background-color 0.35s ease;
+  }
+  .pinch-banner {
+    display: none;
+    background: rgba(220, 38, 38, 0.9);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 900;
+    text-align: center;
+    padding: 3px 6px;
+    border-radius: 4px;
+    animation: blinkPinch 0.8s infinite alternate;
+  }
+  .pinch-banner.active {
+    display: block;
+  }
+  @keyframes blinkPinch {
+    from { opacity: 0.65; }
+    to { opacity: 1; }
+  }
+
+  /* 勤務区分ボタン */
+  .mode-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .mode-btn {
+    background: #0d1326;
+    border: 1.5px solid var(--border-mid);
+    border-radius: 6px;
+    padding: 7px 4px;
+    color: var(--text-sub);
+    font-size: 11px;
+    font-weight: 800;
+    text-align: center;
+    cursor: pointer;
+    line-height: 1.25;
+  }
+  .mode-btn.active {
+    background: var(--bg-panel-2);
+    border-color: var(--accent);
+    color: var(--text-main);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .mode-btn span {
+    display: block;
+    font-size: 10px;
+    color: var(--accent);
+    margin-top: 2px;
+  }
+
+  /* 支出カテゴリボタン（プルダウンではなくボタン式） */
+  .cat-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .cat-btn {
+    background: #0d1326;
+    border: 1.5px solid var(--border-mid);
+    border-radius: 6px;
+    padding: 8px 4px;
+    color: var(--text-sub);
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .cat-btn.active {
+    background: var(--accent);
+    color: #090d1a;
+    border-color: #fff;
+  }
+
+  .input-action-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+  .input-action-row input {
+    flex: 1;
+  }
+  .input-action-row button {
+    flex-shrink: 0;
+    padding: 0 14px;
+  }
+
+  /* 当日ログリスト */
+  .log-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 150px;
+    overflow-y: auto;
+  }
+  .log-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: rgba(9, 13, 26, 0.7);
+    border: 1px solid var(--border-mid);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  .log-item-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex: 1;
+  }
+  .badge {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: var(--bg-panel-2);
+    border: 1px solid var(--border-mid);
+    flex-shrink: 0;
+  }
+  .log-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .log-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .btn-del-mini {
+    background: #334155;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  /* ================= 総資産画面専用 ================= */
+  .asset-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .asset-main-card {
+    background: rgba(9, 13, 26, 0.65);
+    border: 1.5px solid var(--border-mid);
+    border-radius: 6px;
+    padding: 10px;
+    text-align: center;
+  }
+  .asset-label {
+    font-size: 11px;
+    color: var(--text-sub);
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .asset-big-val {
+    font-size: 22px;
+    font-weight: 900;
+    word-break: break-all;
+  }
+  .asset-sub-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .asset-sub-card {
+    background: rgba(9, 13, 26, 0.65);
+    border: 1px solid var(--border-mid);
+    border-radius: 6px;
+    padding: 8px;
+    text-align: center;
+    min-width: 0;
+  }
+  .asset-sub-val {
+    font-size: 15px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .special-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .special-inputs {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 6px;
+  }
+  .special-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .month-summary-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(9, 13, 26, 0.75);
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border-mid);
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  /* ================= 設定画面専用 ================= */
+  .theme-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .theme-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1.5px solid var(--border-mid);
+    background: #090d1a;
+    color: var(--text-main);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .theme-btn.active {
+    border-color: var(--accent);
+    background: var(--bg-panel-2);
+  }
+  .theme-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1.5px solid #fff;
+    flex-shrink: 0;
+  }
+
+  .fixed-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .fixed-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  /* ================= 下部タブバー（下部ぴったり） ================= */
+  .bottom-tab-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: #080b16;
+    border-top: 2px solid var(--border-light);
+    width: 100%;
+    flex-shrink: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .tab-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 9px 4px;
+    color: var(--text-sub);
+    background: transparent;
+    border: none;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    position: relative;
+  }
+  .tab-item.active {
+    color: var(--accent);
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .tab-item.active::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 15%;
+    right: 15%;
+    height: 3px;
+    background: var(--accent);
+  }
+  .tab-icon {
+    font-size: 17px;
+    line-height: 1;
+  }
+
+  /* トースト通知 */
+  .toast {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 44px) + 20px);
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: rgba(15, 23, 42, 0.96);
+    border: 2px solid var(--accent);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 800;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 999;
+    white-space: nowrap;
+    max-width: 90vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
 </head>
-<body class="pb-24">
-  <div class="max-w-md mx-auto px-3 pt-3 space-y-3" style="padding-top: max(12px, env(safe-area-inset-top));">
-    <!-- Header & Date Switcher -->
-    <header class="ff-window p-2.5 flex items-center justify-between gap-2">
-      <div class="min-w-0">
-        <div class="font-pixel text-xs text-sky-200 truncate">RPG家計簿</div>
-        <div id="headerSub" class="text-[11px] text-slate-300 truncate">1日の収支バトル</div>
+<body class="theme-royal">
+
+<div class="app-shell">
+  <div class="main-view">
+
+    <!-- ==================== 1. 1日の収支画面（バトル） ==================== -->
+    <section id="screen-daily" class="screen active">
+      <!-- 日付切替ヘッダー -->
+      <div class="nav-header">
+        <button class="nav-arrow" id="btn-prev-day" aria-label="前の日">◀</button>
+        <div class="nav-center">
+          <div class="nav-date-text" id="daily-date-label">2026年12月20日 (日)</div>
+        </div>
+        <button class="btn-today" id="btn-today">今日</button>
+        <button class="nav-arrow" id="btn-next-day" aria-label="次の日">▶</button>
       </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btnPrevDay" class="rpg-btn px-2 py-1 rounded text-xs">◀</button>
-        <input id="datePicker" type="date" class="bg-slate-900/90 border border-white/25 rounded px-2 py-1 text-xs text-white" />
-        <button id="btnNextDay" class="rpg-btn px-2 py-1 rounded text-xs">▶</button>
+
+      <!-- バトルシーンウィンドウ -->
+      <div class="rpg-box battle-card" id="battle-card">
+        <div class="canvas-wrap">
+          <canvas id="battleCanvas" width="320" height="180"></canvas>
+        </div>
+
+        <div class="battle-hud">
+          <div class="pinch-banner" id="pinch-banner">⚠ DANGER! 予算HPが残り20%未満です！</div>
+          <div class="hud-row">
+            <span id="enemy-name-label">VS ベヒーモス</span>
+            <span>予算HP: <span id="hp-text">600 / 600</span></span>
+          </div>
+          <div class="hp-bar-outer">
+            <div class="hp-bar-inner" id="hp-bar"></div>
+          </div>
+        </div>
       </div>
-    </header>
 
-    <!-- SCREEN 1: BATTLE (1日の収支) -->
-    <main id="screenBattle" class="space-y-3">
-      <section id="battleFrame" class="ff-window overflow-hidden relative">
-        <div class="px-3 py-1.5 flex items-center justify-between text-xs border-b border-white/15 bg-black/30">
-          <div class="flex items-center gap-1.5 min-w-0">
-            <span id="enemyTypeTag" class="px-1.5 py-0.5 rounded bg-white/15 text-[10px]">出社日</span>
-            <span id="enemyNameLabel" class="font-pixel truncate">ベヒーモス</span>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <span id="pinchAlertBadge" class="hidden px-1.5 py-0.5 rounded bg-red-600 text-white text-[10px] font-bold">PINCH</span>
-            <span id="statusBadge" class="px-2 py-0.5 rounded bg-sky-500/30 border border-sky-300/50 text-[10px]">進行中</span>
-          </div>
+      <!-- 1日の区分切替（出社日・出張日・休日） -->
+      <div class="rpg-box">
+        <div class="section-title">
+          <span>⚔️ 本日のクエスト（自動予算HP設定）</span>
         </div>
-
-        <canvas id="battleCanvas" class="w-full h-44 block"></canvas>
-
-        <div class="px-3 py-2 bg-black/45 border-t border-white/15 space-y-1.5">
-          <div class="flex items-center justify-between text-xs gap-2">
-            <span class="text-slate-200 shrink-0">PARTY HP（残予算）</span>
-            <span id="hpNumericLabel" class="font-bold text-xs truncate text-emerald-300">600 / 600</span>
-          </div>
-          <div class="w-full h-3 rounded-full bg-slate-900 overflow-hidden border border-white/20">
-            <div id="hpBarFill" class="h-full transition-all duration-300 bg-emerald-400" style="width:100%"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Mode Switcher -->
-      <section class="ff-window p-2.5 space-y-2">
-        <div class="font-pixel text-xs text-slate-200">行動モード選択</div>
-        <div class="grid grid-cols-2 gap-2">
-          <button id="btnModeOffice" class="rpg-btn py-2 px-2 rounded-lg border text-left flex flex-col justify-between">
-            <div class="flex items-center justify-between w-full">
-              <span class="font-pixel text-xs">🏢 出社日</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10">HP 600</span>
-            </div>
-            <div class="text-[10px] text-slate-300 mt-0.5 truncate">昼600 / VS ベヒーモス</div>
+        <div class="mode-group">
+          <button class="mode-btn active" data-mode="office">
+            出社日
+            <span>HP 600円</span>
           </button>
-
-          <button id="btnModeTrip" class="rpg-btn py-2 px-2 rounded-lg border text-left flex flex-col justify-between">
-            <div class="flex items-center justify-between w-full">
-              <span class="font-pixel text-xs">🚅 出張日</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10">HP 1,800</span>
-            </div>
-            <div class="text-[10px] text-slate-300 mt-0.5 truncate">昼600+夜1200 / VS ギルガメッシュ</div>
+          <button class="mode-btn" data-mode="trip">
+            出張日
+            <span>HP 1,800円</span>
           </button>
-
-          <button id="btnModeHoliday" class="rpg-btn col-span-2 py-2 px-2 rounded-lg border text-left flex flex-col justify-between">
-            <div class="flex items-center justify-between w-full">
-              <span class="font-pixel text-xs">🌿 休日</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10">HP 0</span>
-            </div>
-            <div class="text-[10px] text-slate-300 mt-0.5 truncate">予算0円(0円まで勝利) / VS スライム</div>
+          <button class="mode-btn" data-mode="holiday">
+            休日
+            <span>HP 0円</span>
           </button>
         </div>
-      </section>
+      </div>
 
-      <!-- Expense Input -->
-      <section class="ff-window p-3 space-y-2.5">
-        <div class="font-pixel text-xs text-slate-200">支出入力（ダメージ）</div>
-        <div class="grid grid-cols-2 gap-2">
-          <button id="catLunch" class="rpg-btn py-1.5 rounded text-xs border-sky-400">昼食</button>
-          <button id="catDinner" class="rpg-btn py-1.5 rounded text-xs">夜ご飯</button>
+      <!-- ダメージ（支出）入力 -->
+      <div class="rpg-box">
+        <div class="section-title">
+          <span>💥 支出入力（相手からのダメージ）</span>
         </div>
-        <div class="flex gap-2">
-          <input id="damageInput" type="number" inputmode="numeric" placeholder="金額（円）" class="flex-1 min-w-0 bg-slate-900/90 border border-white/25 rounded px-2.5 py-2 text-sm text-white" />
-          <button id="btnDamage" class="rpg-btn px-4 py-2 rounded font-pixel text-xs bg-rose-700/80 border-rose-300/60 shrink-0">ダメージ</button>
+        <div class="cat-group" id="daily-cat-group">
+          <button type="button" class="cat-btn active" data-cat="昼食">昼食</button>
+          <button type="button" class="cat-btn" data-cat="夜ご飯">夜ご飯</button>
+          <button type="button" class="cat-btn" data-cat="その他">その他</button>
         </div>
-        <div class="flex gap-1.5 flex-wrap">
-          <button type="button" data-quick="600" class="quick-amt rpg-btn px-2 py-1 rounded text-[11px]">+600</button>
-          <button type="button" data-quick="1200" class="quick-amt rpg-btn px-2 py-1 rounded text-[11px]">+1200</button>
-          <button type="button" data-quick="1800" class="quick-amt rpg-btn px-2 py-1 rounded text-[11px]">+1800</button>
+        <div class="input-action-row">
+          <input type="number" id="daily-amount-input" inputmode="numeric" placeholder="金額を入力 (円)" min="1">
+          <button type="button" class="btn btn-danger" id="btn-add-damage">ダメージ</button>
         </div>
-        <ul id="dayTxList" class="divide-y divide-white/10 text-xs max-h-40 overflow-y-auto"></ul>
-        <div class="flex gap-2 pt-1">
-          <button id="btnFinalizeDay" class="flex-1 rpg-btn py-2 rounded font-pixel text-xs bg-amber-600/80 border-amber-200/70">1日の収支を確定</button>
-          <button id="btnReopenDay" class="rpg-btn px-3 py-2 rounded text-xs">解除</button>
-        </div>
-      </section>
-    </main>
+      </div>
 
-    <!-- SCREEN 2: ASSETS (総資産) -->
-    <main id="screenAssets" class="hidden space-y-3">
-      <section class="ff-window p-3 grid grid-cols-3 gap-2 text-center">
-        <div class="min-w-0">
-          <div class="text-[10px] text-slate-300">総資産</div>
-          <div id="sumAssets" class="text-sm truncate amt-plus">¥0</div>
+      <!-- 本日のダメージ履歴 ＆ 確定ボタン -->
+      <div class="rpg-box">
+        <div class="section-title">
+          <span>📜 本日の行動ログ</span>
+          <span id="daily-total-spent" class="amt-minus">-0円</span>
         </div>
-        <div class="min-w-0">
-          <div class="text-[10px] text-slate-300">総収入</div>
-          <div id="sumIncome" class="text-sm truncate amt-plus">¥0</div>
+        <div class="log-list" id="daily-log-list"></div>
+        <div style="margin-top: 10px;">
+          <button type="button" class="btn btn-confirm" style="width:100%;" id="btn-finalize-day">
+            1日の入力を確定する（勝敗判定）
+          </button>
         </div>
-        <div class="min-w-0">
-          <div class="text-[10px] text-slate-300">総支出</div>
-          <div id="sumExpense" class="text-sm truncate amt-minus">¥0</div>
-        </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="ff-window p-3 space-y-2">
-        <div class="font-pixel text-xs text-slate-200">臨時収支の手動入力</div>
-        <div class="grid grid-cols-2 gap-2">
-          <select id="specialType" class="bg-slate-900/90 border border-white/25 rounded px-2 py-2 text-xs text-white">
-            <option value="potion">ポーション（臨時収入）</option>
-            <option value="extraDamage">追加ダメージ（臨時支出）</option>
-          </select>
-          <input id="specialAmount" type="number" inputmode="numeric" placeholder="金額（円）" class="min-w-0 bg-slate-900/90 border border-white/25 rounded px-2 py-2 text-xs text-white" />
+    <!-- ==================== 2. 総資産画面 ==================== -->
+    <section id="screen-assets" class="screen">
+      <!-- サマリーカード -->
+      <div class="rpg-box">
+        <div class="section-title"><span>👑 冒険の記録（全期間累計）</span></div>
+        <div class="asset-grid">
+          <div class="asset-main-card">
+            <div class="asset-label">総資産</div>
+            <div class="asset-big-val" id="total-assets-val">0円</div>
+          </div>
+          <div class="asset-sub-grid">
+            <div class="asset-sub-card">
+              <div class="asset-label">総収入</div>
+              <div class="asset-sub-val amt-plus" id="total-income-val">+0円</div>
+            </div>
+            <div class="asset-sub-card">
+              <div class="asset-label">総支出</div>
+              <div class="asset-sub-val amt-minus" id="total-expense-val">-0円</div>
+            </div>
+          </div>
         </div>
-        <div class="flex gap-2">
-          <input id="specialLabel" type="text" placeholder="項目名（例: ボーナス / 冠婚葬祭）" class="flex-1 min-w-0 bg-slate-900/90 border border-white/25 rounded px-2.5 py-2 text-xs text-white" />
-          <button id="btnAddSpecial" class="rpg-btn px-3 py-2 rounded font-pixel text-xs bg-sky-700/80 shrink-0">追加</button>
-        </div>
-      </section>
+      </div>
 
-      <section class="ff-window p-3 space-y-2">
-        <div class="font-pixel text-xs text-slate-200">月別収支一覧</div>
-        <div id="monthlyList" class="space-y-2 text-xs"></div>
-      </section>
-    </main>
-
-    <!-- SCREEN 3: SETTINGS (各種設定) -->
-    <main id="screenSettings" class="hidden space-y-3">
-      <section class="ff-window p-3 space-y-2">
-        <div class="font-pixel text-xs text-slate-200">固定費（自動発生）</div>
-        <div class="grid grid-cols-3 gap-1.5">
-          <input id="fixedName" type="text" placeholder="項目名" class="min-w-0 bg-slate-900/90 border border-white/25 rounded px-2 py-1.5 text-xs text-white" />
-          <input id="fixedAmount" type="number" inputmode="numeric" placeholder="金額(+/-)" class="min-w-0 bg-slate-900/90 border border-white/25 rounded px-2 py-1.5 text-xs text-white" />
-          <input id="fixedDay" type="number" min="1" max="31" placeholder="入力日(1-31)" class="min-w-0 bg-slate-900/90 border border-white/25 rounded px-2 py-1.5 text-xs text-white" />
+      <!-- 臨時収入（ポーション）・臨時支出（追加ダメージ） -->
+      <div class="rpg-box">
+        <div class="section-title"><span>🧪 臨時収支（ポーション / 追加ダメージ）</span></div>
+        <div class="special-form">
+          <div class="special-inputs">
+            <input type="text" id="special-title-input" placeholder="項目名（例: 賞与、家電）">
+            <input type="number" id="special-amount-input" inputmode="numeric" placeholder="金額 (円)" min="1">
+          </div>
+          <div class="special-btns">
+            <button type="button" class="btn btn-heal" id="btn-add-potion">🧪 ポーション (収入)</button>
+            <button type="button" class="btn btn-danger" id="btn-add-extra-dmg">⚡ 追加ダメージ (支出)</button>
+          </div>
         </div>
-        <button id="btnAddFixed" class="w-full rpg-btn py-2 rounded font-pixel text-xs bg-emerald-700/80">固定費を追加</button>
-        <ul id="fixedList" class="divide-y divide-white/10 text-xs"></ul>
-      </section>
+      </div>
 
-      <section class="ff-window p-3 space-y-2">
-        <div class="font-pixel text-xs text-slate-200">ウィンドウ色合い</div>
-        <div class="grid grid-cols-3 gap-1.5">
-          <button data-theme="classic" class="theme-btn rpg-btn py-1.5 rounded text-xs">クラシック青</button>
-          <button data-theme="crimson" class="theme-btn rpg-btn py-1.5 rounded text-xs">クリムゾン</button>
-          <button data-theme="emerald" class="theme-btn rpg-btn py-1.5 rounded text-xs">エメラルド</button>
+      <!-- 月別収支一覧 -->
+      <div class="rpg-box">
+        <div class="section-title"><span>📅 月別収支レポート</span></div>
+        <div class="nav-header" style="margin-bottom: 8px;">
+          <button class="nav-arrow" id="btn-prev-month" aria-label="前の月">◀</button>
+          <div class="nav-center">
+            <div class="nav-date-text" id="month-label">2026年12月</div>
+          </div>
+          <button class="nav-arrow" id="btn-next-month" aria-label="次の月">▶</button>
         </div>
-      </section>
 
-      <section class="ff-window p-3 space-y-2">
-        <div class="font-pixel text-xs text-slate-200">バックアップ・復元</div>
-        <div class="grid grid-cols-2 gap-2">
-          <button id="btnExportJson" class="rpg-btn py-2 rounded text-xs">JSON書き出し</button>
-          <button id="btnCopyJson" class="rpg-btn py-2 rounded text-xs">JSONコピー</button>
+        <div class="month-summary-bar">
+          <span>当月収支</span>
+          <span id="month-net-val">0円</span>
         </div>
-        <textarea id="backupArea" rows="4" placeholder="JSON貼り付けで復元" class="w-full bg-slate-900/90 border border-white/25 rounded p-2 text-[11px] text-white"></textarea>
-        <div class="flex gap-2">
-          <button id="btnImportJson" class="flex-1 rpg-btn py-2 rounded font-pixel text-xs bg-indigo-700/80">JSON復元</button>
-          <button id="btnResetAllData" class="rpg-btn px-3 py-2 rounded text-xs bg-red-950/90 border-red-400/50 text-red-200">全初期化</button>
-        </div>
-      </section>
 
-      <section class="ff-window p-3">
-        <div class="font-pixel text-xs text-slate-200 mb-1">▶ ホーム画面アイコン（icon.png）設定メモ</div>
-        <p class="text-[11px] text-slate-300 leading-relaxed">
-          採用した案1の画像を正方形（180×180px以上推奨）で保存し、GitHubリポジトリの <code class="text-sky-300">index.html</code> と同じ階層に <code class="text-sky-300">icon.png</code> として配置してください。反映後、iPhoneのホーム画面アイコンを削除してSafariから追加し直すと反映されます。
-        </p>
-      </section>
-    </main>
+        <div class="log-list" id="month-log-list" style="max-height: 240px;"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 各種設定画面 ==================== -->
+    <section id="screen-settings" class="screen">
+      <!-- 固定費設定（自動発生） -->
+      <div class="rpg-box">
+        <div class="section-title"><span>⚙️ 固定費の自動発生設定</span></div>
+        <div class="fixed-form">
+          <input type="text" id="fixed-name-input" placeholder="項目名（例: 給料、家賃、サブスク）">
+          <div class="fixed-row-2">
+            <select id="fixed-type-input">
+              <option value="income">収入（＋赤文字）</option>
+              <option value="expense">支出（－青文字）</option>
+            </select>
+            <input type="number" id="fixed-day-input" inputmode="numeric" placeholder="毎月何日 (1〜31)" min="1" max="31">
+          </div>
+          <div class="input-action-row">
+            <input type="number" id="fixed-amount-input" inputmode="numeric" placeholder="金額 (円)" min="1">
+            <button type="button" class="btn btn-primary" id="btn-add-fixed">登録</button>
+          </div>
+        </div>
+
+        <div class="log-list" id="fixed-list" style="margin-top: 10px; max-height: 170px;"></div>
+      </div>
+
+      <!-- テーマカラー変更 -->
+      <div class="rpg-box">
+        <div class="section-title"><span>🎨 ウィンドウ色合い（テーマ変更）</span></div>
+        <div class="theme-grid">
+          <button type="button" class="theme-btn active" data-theme="theme-royal">
+            <span class="theme-dot" style="background:#1e2952;"></span>クラシックブルー
+          </button>
+          <button type="button" class="theme-btn" data-theme="theme-crimson">
+            <span class="theme-dot" style="background:#881337;"></span>クリムゾンレッド
+          </button>
+          <button type="button" class="theme-btn" data-theme="theme-emerald">
+            <span class="theme-dot" style="background:#047857;"></span>フォレストグリーン
+          </button>
+          <button type="button" class="theme-btn" data-theme="theme-slate">
+            <span class="theme-dot" style="background:#4b5563;"></span>ダークスレート
+          </button>
+        </div>
+      </div>
+
+      <!-- バックアップ・復元 -->
+      <div class="rpg-box">
+        <div class="section-title"><span>💾 データのバックアップと復元</span></div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <button type="button" class="btn btn-primary" id="btn-export-json">📤 バックアップ保存</button>
+          <button type="button" class="btn" id="btn-import-trigger">📥 データ復元</button>
+          <input type="file" id="import-file-input" accept=".json,application/json" style="display:none;">
+        </div>
+      </div>
+    </section>
+
   </div>
 
-  <!-- Bottom Tab Bar -->
-  <nav class="fixed bottom-0 inset-x-0 bg-slate-950/95 border-t border-white/20 px-2 py-2" style="padding-bottom: max(8px, env(safe-area-inset-bottom));">
-    <div class="max-w-md mx-auto grid grid-cols-3 gap-2">
-      <button data-tab="battle" class="tab-btn rpg-btn py-2 rounded font-pixel text-xs border-sky-400">1日の収支</button>
-      <button data-tab="assets" class="tab-btn rpg-btn py-2 rounded font-pixel text-xs">総資産</button>
-      <button data-tab="settings" class="tab-btn rpg-btn py-2 rounded font-pixel text-xs">各種設定</button>
-    </div>
+  <!-- 下部ナビゲーションタブ（下部ぴったり） -->
+  <nav class="bottom-tab-bar">
+    <button type="button" class="tab-item active" data-target="screen-daily">
+      <span class="tab-icon">⚔️</span>
+      <span>1日の収支</span>
+    </button>
+    <button type="button" class="tab-item" data-target="screen-assets">
+      <span class="tab-icon">💰</span>
+      <span>総資産</span>
+    </button>
+    <button type="button" class="tab-item" data-target="screen-settings">
+      <span class="tab-icon">⚙️</span>
+      <span>各種設定</span>
+    </button>
   </nav>
+</div>
 
-  <div id="toast" class="toast"></div>
+<div class="toast" id="toast">保存しました</div>
 
-  <script>
-    const STORAGE_KEY = 'rpg_kakeibo_v1';
-    const THEMES = {
-      classic: { top: '#0b1340', bottom: '#040717', border: '#d8e6ff', accent: '#60a5fa' },
-      crimson: { top: '#450a0a', bottom: '#170404', border: '#fecaca', accent: '#f87171' },
-      emerald: { top: '#064e3b', bottom: '#021a14', border: '#a7f3d0', accent: '#34d399' }
-    };
+<script>
+(() => {
+  'use strict';
 
-    const todayStr = () => new Date().toISOString().slice(0, 10);
+  /* ==================== データ管理 ==================== */
+  const STORAGE_KEY = 'ff_kakeibo_quest_v1';
 
-    let state = {
-      selectedDate: todayStr(),
-      activeTab: 'battle',
-      theme: 'classic',
-      dailyConfigs: {}, // dateStr -> { mode: 'office'|'trip'|'holiday', finalized: boolean }
-      expenses: [],     // { id, date, category: '昼食'|'夜ご飯', amount }
-      specials: [],     // { id, date, type: 'potion'|'extraDamage', label, amount }
-      fixedCosts: [],   // { id, name, amount, day }
-      appliedFixed: {}  // `${fixedId}_${YYYY-MM}` -> true
-    };
+  const defaultState = {
+    theme: 'theme-royal',
+    days: {},         // "YYYY-MM-DD": { mode: 'office'|'trip'|'holiday', finalized: bool, entries: [{id, cat, amount}] }
+    specials: [],     // [{ id, date: 'YYYY-MM-DD', type: 'income'|'expense', title, amount }]
+    fixedRules: [],   // [{ id, name, type: 'income'|'expense', day: 1..31, amount }]
+    appliedFixed: {}  // "YYYY-MM_ruleId": true
+  };
 
-    let selectedCategory = '昼食';
+  let state = loadState();
+  let selectedDate = getTodayStr();
+  let selectedMonth = selectedDate.slice(0, 7); // "YYYY-MM"
+  let selectedCategory = '昼食';
 
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return JSON.parse(JSON.stringify(defaultState));
+      const parsed = JSON.parse(raw);
+      return Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed);
+    } catch (e) {
+      return JSON.parse(JSON.stringify(defaultState));
     }
+  }
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state = { ...state, ...parsed };
+  /* ==================== 日付ユーティリティ ==================== */
+  function getTodayStr() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function shiftDate(dateStr, deltaDays) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const dt = new Date(y, m - 1, d + deltaDays);
+    const ny = dt.getFullYear();
+    const nm = String(dt.getMonth() + 1).padStart(2, '0');
+    const nd = String(dt.getDate()).padStart(2, '0');
+    return `${ny}-${nm}-${nd}`;
+  }
+
+  function shiftMonth(ymStr, deltaMonths) {
+    const [y, m] = ymStr.split('-').map(Number);
+    const dt = new Date(y, m - 1 + deltaMonths, 1);
+    const ny = dt.getFullYear();
+    const nm = String(dt.getMonth() + 1).padStart(2, '0');
+    return `${ny}-${nm}`;
+  }
+
+  function formatDateJP(dateStr) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    const weeks = ['日', '月', '火', '水', '木', '金', '土'];
+    return `${y}年${m}月${d}日 (${weeks[dt.getDay()]})`;
+  }
+
+  function formatMonthJP(ymStr) {
+    const [y, m] = ymStr.split('-').map(Number);
+    return `${y}年${m}月`;
+  }
+
+  function formatYen(amount, withSign = false) {
+    const absStr = Math.abs(amount).toLocaleString('ja-JP') + '円';
+    if (!withSign) return amount < 0 ? `-${absStr}` : absStr;
+    if (amount > 0) return `+${absStr}`;
+    if (amount < 0) return `-${absStr}`;
+    return `0円`;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  /* ==================== 固定費の自動発生処理 ==================== */
+  function processAutoFixed() {
+    if (!state.fixedRules || state.fixedRules.length === 0) return;
+    const today = new Date();
+    const curY = today.getFullYear();
+    const curM = today.getMonth() + 1;
+    const curD = today.getDate();
+
+    // 表示月と今月に対して固定費発生をチェック
+    const checkMonths = new Set([`${curY}-${String(curM).padStart(2, '0')}`, selectedMonth]);
+    let changed = false;
+
+    checkMonths.forEach(ym => {
+      const [y, m] = ym.split('-').map(Number);
+      // 未来の月は発生させない
+      if (y > curY || (y === curY && m > curM)) return;
+
+      const lastDayOfMonth = new Date(y, m, 0).getDate();
+      state.fixedRules.forEach(rule => {
+        const execDay = Math.min(rule.day, lastDayOfMonth);
+        // 今月の場合は指定日を迎えていたら発生、過去月なら発生済扱い
+        const isReached = (y < curY || m < curM) || (y === curY && m === curM && curD >= execDay);
+        const key = `${ym}_${rule.id}`;
+        if (isReached && !state.appliedFixed[key]) {
+          state.appliedFixed[key] = true;
+          const dateStr = `${ym}-${String(execDay).padStart(2, '0')}`;
+          state.specials.push({
+            id: 'fix_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            date: dateStr,
+            type: rule.type,
+            title: `[固定] ${rule.name}`,
+            amount: rule.amount
+          });
+          changed = true;
         }
-      } catch (e) {}
+      });
+    });
+
+    if (changed) saveState();
+  }
+
+  /* ==================== 日次データ取得 ==================== */
+  function getDayRecord(dateStr) {
+    if (!state.days[dateStr]) {
+      state.days[dateStr] = {
+        mode: 'office',
+        finalized: false,
+        entries: []
+      };
+    }
+    return state.days[dateStr];
+  }
+
+  function getMaxHpForMode(mode) {
+    if (mode === 'office') return 600;
+    if (mode === 'trip') return 1800;
+    return 0; // holiday
+  }
+
+  /* ==================== UI更新：1日の収支画面 ==================== */
+  function renderDailyScreen() {
+    const rec = getDayRecord(selectedDate);
+    document.getElementById('daily-date-label').textContent = formatDateJP(selectedDate);
+
+    // 区分ボタン状態
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.mode === rec.mode);
+    });
+
+    const maxHp = getMaxHpForMode(rec.mode);
+    const totalSpent = rec.entries.reduce((sum, e) => sum + e.amount, 0);
+    const currentHp = maxHp - totalSpent;
+
+    // 敵名表示
+    const enemyNames = {
+      office: 'VS ベヒーモス',
+      trip: 'VS ギルガメッシュ',
+      holiday: 'VS 休日スライム'
+    };
+    document.getElementById('enemy-name-label').textContent = enemyNames[rec.mode];
+    document.getElementById('hp-text').textContent = `${currentHp.toLocaleString()} / ${maxHp.toLocaleString()}`;
+
+    // HPバーとピンチ演出（予算の20%未満でピンチ）
+    const hpBar = document.getElementById('hp-bar');
+    const pinchBanner = document.getElementById('pinch-banner');
+    const battleCard = document.getElementById('battle-card');
+
+    let ratio = maxHp > 0 ? Math.max(0, currentHp / maxHp) : (currentHp >= 0 ? 1 : 0);
+    hpBar.style.width = `${Math.min(100, ratio * 100)}%`;
+
+    const isPinch = (maxHp > 0 && currentHp < maxHp * 0.2) || (maxHp === 0 && currentHp < 0);
+    if (currentHp < 0 || isPinch) {
+      hpBar.style.backgroundColor = 'var(--hp-red)';
+    } else if (ratio <= 0.5) {
+      hpBar.style.backgroundColor = 'var(--hp-yellow)';
+    } else {
+      hpBar.style.backgroundColor = 'var(--hp-green)';
     }
 
-    function getDailyConfig(dateStr) {
-      if (!state.dailyConfigs[dateStr]) {
-        state.dailyConfigs[dateStr] = { mode: 'office', finalized: false };
+    pinchBanner.classList.toggle('active', isPinch && !rec.finalized);
+    battleCard.classList.toggle('pinch-border', isPinch && !rec.finalized);
+
+    // 合計支出
+    const spentEl = document.getElementById('daily-total-spent');
+    spentEl.textContent = totalSpent > 0 ? `-${totalSpent.toLocaleString()}円` : '0円';
+    spentEl.className = totalSpent > 0 ? 'amt-minus' : 'amt-zero';
+
+    // 行動ログ描画
+    const logList = document.getElementById('daily-log-list');
+    logList.innerHTML = '';
+    if (rec.entries.length === 0) {
+      logList.innerHTML = '<div style="font-size:12px; color:var(--text-sub); text-align:center; padding:8px;">まだダメージ（支出）はありません</div>';
+    } else {
+      rec.entries.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'log-item';
+        div.innerHTML = `
+          <div class="log-item-left">
+            <span class="badge">${item.cat}</span>
+            <span class="log-name">${item.cat}の支払い</span>
+          </div>
+          <div class="log-right">
+            <span class="amt-minus">-${item.amount.toLocaleString()}円</span>
+            <button type="button" class="btn-del-mini" data-id="${item.id}">×</button>
+          </div>
+        `;
+        div.querySelector('.btn-del-mini').addEventListener('click', () => {
+          rec.entries = rec.entries.filter(e => e.id !== item.id);
+          rec.finalized = false;
+          saveState();
+          renderAll();
+        });
+        logList.appendChild(div);
+      });
+    }
+
+    // 確定ボタン状態
+    const btnFin = document.getElementById('btn-finalize-day');
+    if (rec.finalized) {
+      const isWin = currentHp >= 0; // 0円までは勝利
+      btnFin.textContent = isWin ? '🏆 確定済み：VICTORY（再判定可）' : '💀 確定済み：DEFEAT（再判定可）';
+    } else {
+      btnFin.textContent = '1日の入力を確定する（勝敗判定）';
+    }
+  }
+
+  /* ==================== UI更新：総資産画面 ==================== */
+  function renderAssetsScreen() {
+    processAutoFixed();
+
+    let totalIncome = 0;
+    let totalExpense = 0;
+
+    // 1日の支出合算
+    Object.values(state.days).forEach(day => {
+      day.entries.forEach(e => {
+        totalExpense += e.amount;
+      });
+    });
+
+    // ポーション（収入）・追加ダメージ（支出）・固定費合算
+    state.specials.forEach(sp => {
+      if (sp.type === 'income') totalIncome += sp.amount;
+      else totalExpense += sp.amount;
+    });
+
+    const netAssets = totalIncome - totalExpense;
+
+    const totalAssetsEl = document.getElementById('total-assets-val');
+    totalAssetsEl.textContent = formatYen(netAssets, true);
+    totalAssetsEl.className = 'asset-big-val ' + (netAssets > 0 ? 'amt-plus' : netAssets < 0 ? 'amt-minus' : 'amt-zero');
+
+    document.getElementById('total-income-val').textContent = `+${totalIncome.toLocaleString()}円`;
+    document.getElementById('total-expense-val').textContent = `-${totalExpense.toLocaleString()}円`;
+
+    // 月別収支一覧
+    document.getElementById('month-label').textContent = formatMonthJP(selectedMonth);
+    const monthItems = [];
+
+    // 該当月の日次支出
+    Object.entries(state.days).forEach(([dateStr, day]) => {
+      if (dateStr.startsWith(selectedMonth)) {
+        day.entries.forEach(e => {
+          monthItems.push({
+            date: dateStr,
+            label: `${e.cat}`,
+            amount: -e.amount,
+            deletable: false
+          });
+        });
       }
-      return state.dailyConfigs[dateStr];
+    });
+
+    // 該当月のポーション・追加ダメージ・固定費
+    state.specials.forEach(sp => {
+      if (sp.date.startsWith(selectedMonth)) {
+        monthItems.push({
+          id: sp.id,
+          date: sp.date,
+          label: sp.title,
+          amount: sp.type === 'income' ? sp.amount : -sp.amount,
+          deletable: true
+        });
+      }
+    });
+
+    monthItems.sort((a, b) => b.date.localeCompare(a.date));
+
+    const monthNet = monthItems.reduce((sum, it) => sum + it.amount, 0);
+    const monthNetEl = document.getElementById('month-net-val');
+    monthNetEl.textContent = formatYen(monthNet, true);
+    monthNetEl.className = monthNet > 0 ? 'amt-plus' : monthNet < 0 ? 'amt-minus' : 'amt-zero';
+
+    const monthListEl = document.getElementById('month-log-list');
+    monthListEl.innerHTML = '';
+    if (monthItems.length === 0) {
+      monthListEl.innerHTML = '<div style="font-size:12px; color:var(--text-sub); text-align:center; padding:12px;">この月の記録はありません</div>';
+    } else {
+      monthItems.forEach(it => {
+        const div = document.createElement('div');
+        div.className = 'log-item';
+        const dayPart = it.date.slice(5).replace('-', '/');
+        const cls = it.amount > 0 ? 'amt-plus' : 'amt-minus';
+        div.innerHTML = `
+          <div class="log-item-left">
+            <span class="badge">${dayPart}</span>
+            <span class="log-name">${escapeHtml(it.label)}</span>
+          </div>
+          <div class="log-right">
+            <span class="${cls}">${formatYen(it.amount, true)}</span>
+            ${it.deletable ? `<button type="button" class="btn-del-mini" data-id="${it.id}">×</button>` : ''}
+          </div>
+        `;
+        if (it.deletable) {
+          div.querySelector('.btn-del-mini').addEventListener('click', () => {
+            state.specials = state.specials.filter(s => s.id !== it.id);
+            saveState();
+            renderAll();
+            showToast('項目を削除しました');
+          });
+        }
+        monthListEl.appendChild(div);
+      });
+    }
+  }
+
+  /* ==================== UI更新：設定画面 ==================== */
+  function renderSettingsScreen() {
+    document.body.className = state.theme;
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.theme === state.theme);
+    });
+
+    const fixedList = document.getElementById('fixed-list');
+    fixedList.innerHTML = '';
+    if (state.fixedRules.length === 0) {
+      fixedList.innerHTML = '<div style="font-size:12px; color:var(--text-sub); text-align:center; padding:8px;">自動発生する固定費は未登録です</div>';
+    } else {
+      state.fixedRules.forEach(rule => {
+        const div = document.createElement('div');
+        div.className = 'log-item';
+        const signed = rule.type === 'income' ? rule.amount : -rule.amount;
+        const cls = signed > 0 ? 'amt-plus' : 'amt-minus';
+        div.innerHTML = `
+          <div class="log-item-left">
+            <span class="badge">毎月${rule.day}日</span>
+            <span class="log-name">${escapeHtml(rule.name)}</span>
+          </div>
+          <div class="log-right">
+            <span class="${cls}">${formatYen(signed, true)}</span>
+            <button type="button" class="btn-del-mini">×</button>
+          </div>
+        `;
+        div.querySelector('.btn-del-mini').addEventListener('click', () => {
+          state.fixedRules = state.fixedRules.filter(r => r.id !== rule.id);
+          saveState();
+          renderSettingsScreen();
+          showToast('固定費設定を削除しました');
+        });
+        fixedList.appendChild(div);
+      });
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+  }
+
+  function renderAll() {
+    renderDailyScreen();
+    renderAssetsScreen();
+    renderSettingsScreen();
+  }
+
+  /* ==================== イベントバインド ==================== */
+  // 下部タブ切替
+  document.querySelectorAll('.tab-item').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.target).classList.add('active');
+      renderAll();
+    });
+  });
+
+  // 日付切替
+  document.getElementById('btn-prev-day').addEventListener('click', () => {
+    selectedDate = shiftDate(selectedDate, -1);
+    renderDailyScreen();
+  });
+  document.getElementById('btn-next-day').addEventListener('click', () => {
+    selectedDate = shiftDate(selectedDate, 1);
+    renderDailyScreen();
+  });
+  document.getElementById('btn-today').addEventListener('click', () => {
+    selectedDate = getTodayStr();
+    renderDailyScreen();
+    showToast('今日の日付に戻りました');
+  });
+
+  // 勤務区分切替
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const rec = getDayRecord(selectedDate);
+      rec.mode = btn.dataset.mode;
+      rec.finalized = false;
+      saveState();
+      renderDailyScreen();
+    });
+  });
+
+  // 支出カテゴリボタン（昼食・夜ご飯・その他）
+  document.querySelectorAll('.cat-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedCategory = btn.dataset.cat;
+    });
+  });
+
+  // ダメージ（支出）確定ボタン
+  document.getElementById('btn-add-damage').addEventListener('click', () => {
+    const input = document.getElementById('daily-amount-input');
+    const val = parseInt(input.value, 10);
+    if (!val || val <= 0) {
+      showToast('1円以上の金額を入力してください');
+      return;
+    }
+    const rec = getDayRecord(selectedDate);
+    rec.entries.push({
+      id: 'dmg_' + Date.now(),
+      cat: selectedCategory,
+      amount: val
+    });
+    rec.finalized = false;
+    input.value = '';
+    input.blur();
+    triggerBattleHitEffect(val);
+    saveState();
+    renderAll();
+  });
+
+  // 1日の入力確定（勝敗判定）
+  document.getElementById('btn-finalize-day').addEventListener('click', () => {
+    const rec = getDayRecord(selectedDate);
+    rec.finalized = true;
+    saveState();
+    renderDailyScreen();
+    const maxHp = getMaxHpForMode(rec.mode);
+    const totalSpent = rec.entries.reduce((s, e) => s + e.amount, 0);
+    const win = (maxHp - totalSpent) >= 0;
+    showToast(win ? '🏆 VICTORY！予算内で勝利しました！' : '💀 DEFEAT…予算オーバー！');
+  });
+
+  // 月切替（総資産画面）
+  document.getElementById('btn-prev-month').addEventListener('click', () => {
+    selectedMonth = shiftMonth(selectedMonth, -1);
+    renderAssetsScreen();
+  });
+  document.getElementById('btn-next-month').addEventListener('click', () => {
+    selectedMonth = shiftMonth(selectedMonth, 1);
+    renderAssetsScreen();
+  });
+
+  // ポーション（臨時収入）・追加ダメージ（臨時支出）
+  function addSpecialEntry(type) {
+    const titleEl = document.getElementById('special-title-input');
+    const amountEl = document.getElementById('special-amount-input');
+    const title = titleEl.value.trim() || (type === 'income' ? 'ポーション（臨時収入）' : '追加ダメージ（臨時支出）');
+    const amount = parseInt(amountEl.value, 10);
+    if (!amount || amount <= 0) {
+      showToast('金額を正しく入力してください');
+      return;
+    }
+    state.specials.push({
+      id: 'sp_' + Date.now(),
+      date: getTodayStr(),
+      type,
+      title,
+      amount
+    });
+    titleEl.value = '';
+    amountEl.value = '';
+    titleEl.blur();
+    amountEl.blur();
+    saveState();
+    renderAll();
+    showToast(type === 'income' ? '🧪 ポーションで回復（収入追加）！' : '⚡ 追加ダメージを記録しました');
+  }
+
+  document.getElementById('btn-add-potion').addEventListener('click', () => addSpecialEntry('income'));
+  document.getElementById('btn-add-extra-dmg').addEventListener('click', () => addSpecialEntry('expense'));
+
+  // 固定費登録
+  document.getElementById('btn-add-fixed').addEventListener('click', () => {
+    const nameEl = document.getElementById('fixed-name-input');
+    const typeEl = document.getElementById('fixed-type-input');
+    const dayEl = document.getElementById('fixed-day-input');
+    const amtEl = document.getElementById('fixed-amount-input');
+
+    const name = nameEl.value.trim();
+    const day = parseInt(dayEl.value, 10);
+    const amount = parseInt(amtEl.value, 10);
+
+    if (!name || !day || day < 1 || day > 31 || !amount || amount <= 0) {
+      showToast('項目名・日付(1〜31)・金額をすべて入力してください');
+      return;
     }
 
-    function getMaxHpForMode(mode) {
-      if (mode === 'trip') return 1800;
-      if (mode === 'holiday') return 0;
-      return 600;
-    }
+    state.fixedRules.push({
+      id: 'rule_' + Date.now(),
+      name,
+      type: typeEl.value,
+      day,
+      amount
+    });
+    nameEl.value = '';
+    dayEl.value = '';
+    amtEl.value = '';
+    saveState();
+    renderAll();
+    showToast('固定費を登録しました');
+  });
 
-    function applyFixedCosts() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = now.getMonth() + 1;
-      const d = now.getDate();
-      const ym = `${y}-${String(m).padStart(2, '0')}`;
-      let added = false;
-      for (const f of state.fixedCosts) {
-        const day = Math.min(28, Math.max(1, Number(f.day) || 1));
-        if (d >= day) {
-          const key = `${f.id}_${ym}`;
-          if (!state.appliedFixed[key]) {
-            const dateStr = `${ym}-${String(day).padStart(2, '0')}`;
-            if (f.amount >= 0) {
-              state.specials.push({ id: `fx_${Date.now()}_${Math.random()}`, date: dateStr, type: 'potion', label: `固定:${f.name}`, amount: Number(f.amount) });
-            } else {
-              state.specials.push({ id: `fx_${Date.now()}_${Math.random()}`, date: dateStr, type: 'extraDamage', label: `固定:${f.name}`, amount: Math.abs(Number(f.amount)) });
-            }
-            state.appliedFixed[key] = true;
-            added = true;
+  // テーマ変更
+  document.querySelectorAll('.theme-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.theme = btn.dataset.theme;
+      saveState();
+      renderSettingsScreen();
+    });
+  });
+
+  // バックアップ保存（JSONダウンロード）
+  document.getElementById('btn-export-json').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ff_kakeibo_backup_${getTodayStr()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('バックアップファイルを書き出しました');
+  });
+
+  // バックアップ復元
+  document.getElementById('btn-import-trigger').addEventListener('click', () => {
+    document.getElementById('import-file-input').click();
+  });
+  document.getElementById('import-file-input').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const imported = JSON.parse(reader.result);
+        if (imported && typeof imported === 'object' && imported.days) {
+          state = Object.assign(JSON.parse(JSON.stringify(defaultState)), imported);
+          saveState();
+          renderAll();
+          showToast('バックアップからデータを復元しました！');
+        } else {
+          showToast('無効なバックアップファイルです');
+        }
+      } catch (err) {
+        showToast('ファイルの読み込みに失敗しました');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  /* ==================== 16bit重厚ドット絵バトル描画エンジン ==================== */
+  /* 添付画像の「2.5頭身・太い黒(#0B0D13)の輪郭線・メタリックなハイライトと深い陰影」に完全準拠 */
+  const canvas = document.getElementById('battleCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+
+  let hitFlashTimer = 0;
+  let floatingDamages = []; // { text, x, y, vy, alpha }
+
+  function triggerBattleHitEffect(dmgAmount) {
+    hitFlashTimer = 18;
+    floatingDamages.push({
+      text: `-${dmgAmount}`,
+      x: 235,
+      y: 78,
+      vy: -0.7,
+      life: 55
+    });
+  }
+
+  // ドット絵描画ヘルパー（太い黒輪郭線自動生成＋パレット描画）
+  function drawOutlinedSprite(grid, palette, ox, oy, scale = 1, flipX = false) {
+    const h = grid.length;
+    const w = grid[0].length;
+    const outlineColor = '#0B0D13';
+
+    // 1. 太い黒の外枠（上下左右＋斜め1pxで重厚な輪郭を形成）
+    ctx.fillStyle = outlineColor;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        if (grid[y][x] === '.') continue;
+        const px = flipX ? (w - 1 - x) : x;
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            ctx.fillRect(ox + (px + dx) * scale, oy + (y + dy) * scale, scale, scale);
           }
         }
       }
-      if (added) saveState();
     }
 
-    function applyTheme() {
-      const t = THEMES[state.theme] || THEMES.classic;
-      document.documentElement.style.setProperty('--ff-bg-top', t.top);
-      document.documentElement.style.setProperty('--ff-bg-bottom', t.bottom);
-      document.documentElement.style.setProperty('--ff-border', t.border);
-      document.documentElement.style.setProperty('--ff-accent', t.accent);
-    }
-
-    function formatYenSigned(n) {
-      const abs = Math.abs(Math.round(n)).toLocaleString();
-      return n >= 0 ? `+¥${abs}` : `-¥${abs}`;
-    }
-
-    const SPRITES = {
-      behemoth: [
-        '....KK........KK....',
-        '...KWWK......KWWK...',
-        '..KYYYYK....KYYYYK..',
-        '.KPPPPPPKKKKPPPPPPK.',
-        'KPPPPPPPPPPPPPPPPPPK',
-        'KPPWRRPPPPPPPRRWPPPK',
-        'KPPPPPPPPPPPPPPPPPPK',
-        '.KPPPPWWWWWWWWPPPPK.',
-        '..KPPPPPPPPPPPPPPK..',
-        '...KKKKKKKKKKKKKK...'
-      ],
-      gilgamesh: [
-        '......RRRRRR......',
-        '.....YYYYYYYY.....',
-        '....RRKKKKKKRR....',
-        '...GGGGYYYYGGGG...',
-        '..SS.GGGGGGGG.SS..',
-        'SS...GGGGGGGG...SS',
-        '.....RRRRRRRR.....',
-        '....RRRR..RRRR....',
-        '...GGGG....GGGG...',
-        '..YYYY......YYYY..'
-      ],
-      slime: [
-        '.....CCCC.....',
-        '...CCCCCCCC...',
-        '..CCWWWWWWCC..',
-        '.CCCCCCCCCCCC.',
-        '.CCKKCCCCKKCC.',
-        'CCCCCCCCCCCCCC',
-        'CCBBBBBBBBBBCC',
-        '.CCCCCCCCCCCC.'
-      ],
-      party: [
-        '....KKKK....',
-        '...KWWWWK...',
-        '..KBBBBBBK..',
-        '.KBBBBBBBBK.',
-        '..KYYYYYYK..',
-        '..KK....KK..'
-      ]
-    };
-
-    const PALETTES = {
-      behemoth: { K: '#1e1b4b', W: '#f8fafc', Y: '#facc15', P: '#7e22ce', R: '#ef4444' },
-      gilgamesh: { R: '#dc2626', Y: '#facc15', K: '#0f172a', G: '#15803d', S: '#e2e8f0' },
-      slime: { C: '#38bdf8', W: '#e0f2fe', K: '#0f172a', B: '#0284c7' },
-      party: { K: '#0f172a', W: '#fde68a', B: '#3b82f6', Y: '#facc15' }
-    };
-
-    function drawMatrix(ctx, matrix, palette, x, y, px) {
-      for (let r = 0; r < matrix.length; r++) {
-        const row = matrix[r];
-        for (let c = 0; c < row.length; c++) {
-          const ch = row[c];
-          if (ch === '.' || !palette[ch]) continue;
-          ctx.fillStyle = palette[ch];
-          ctx.fillRect(x + c * px, y + r * px, px, px);
-        }
+    // 2. 本体ピクセル（メタリックハイライト・陰影）
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const ch = grid[y][x];
+        if (ch === '.') continue;
+        const color = palette[ch];
+        if (!color) continue;
+        const px = flipX ? (w - 1 - x) : x;
+        ctx.fillStyle = color;
+        ctx.fillRect(ox + px * scale, oy + y * scale, scale, scale);
       }
     }
+  }
 
-    let animT = 0;
-    function renderCanvas() {
-      const canvas = document.getElementById('battleCanvas');
-      if (!canvas) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 3);
-      const rect = canvas.getBoundingClientRect();
-      const w = Math.max(1, Math.floor(rect.width * dpr));
-      const h = Math.max(1, Math.floor(rect.height * dpr));
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
-      }
-      const ctx = canvas.getContext('2d');
-      ctx.save();
-      ctx.clearRect(0, 0, w, h);
+  // 添付画像テイスト完全準拠の共通カラーパレット（メタリック鋼鉄・肌・深い陰影）
+  const PAL = {
+    'K': '#0B0D13', // 濃黒インライン
+    // 金髪（添付キャラ準拠）
+    'Y': '#FDE047', 'y': '#EAB308', 'o': '#A16207',
+    // 肌色
+    'S': '#FDBA74', 's': '#EA580C', 'd': '#9A3412',
+    // 瞳（青）
+    'E': '#38BDF8', 'e': '#1D4ED8',
+    // 鋼鉄アーマー（添付画像の金属のツヤ・グラデーション）
+    'W': '#F8FAFC', // 鏡面ハイライト
+    'L': '#CBD5E1', // 明るい鋼
+    'M': '#64748B', // 中間鋼
+    'D': '#334155', // 暗い鋼
+    // 衣装アクセント
+    'R': '#DC2626', 'r': '#7F1D1D', // 深紅マント・肩布
+    'B': '#3B82F6', 'b': '#1E3A8A', // ロイヤルブルー
+    'G': '#10B981', 'g': '#065F46', // エメラルド
+    'P': '#A855F7', 'p': '#581C87', // 魔導パープル
+    'T': '#78350F', 't': '#451A03'  // 革ブーツ・ベルト
+  };
 
-      const cfg = getDailyConfig(state.selectedDate);
-      const maxHp = getMaxHpForMode(cfg.mode);
-      const dayDmg = state.expenses.filter(e => e.date === state.selectedDate).reduce((s, e) => s + e.amount, 0);
-      const hp = maxHp - dayDmg;
-      const isPinch = maxHp > 0 && hp > 0 && hp / maxHp < 0.2;
+  // パーティ1：ソルジャー（添付画像の金髪・重厚鋼鉄肩当て＆ガントレット戦士・2.5頭身）
+  const SPRITE_SOLDIER = [
+    '......YY........',
+    '....YYYYyY......',
+    '...YYyYYyYY.....',
+    '..YYyYYYYyYY....',
+    '...yYSssSYy.....',
+    '...ySEKSKEy.....',
+    '....SSSSSS......',
+    '.WLLMRRRRMLLW...',
+    'WLLDMRRRRMDDLW..',
+    'LLDSbLLLLbSDLL..',
+    'WLD.bWWWWb.DLW..',
+    'WMD.bbbbbb.DMW..',
+    'KDK.DKKKKD.KDK..',
+    '....LL..LL......',
+    '...TTK..KTT.....',
+    '..TTTK..KTTT....'
+  ];
 
-      const grad = ctx.createLinearGradient(0, 0, 0, h);
-      if (cfg.mode === 'trip') {
-        grad.addColorStop(0, '#311042');
-        grad.addColorStop(1, '#7c2d12');
-      } else if (cfg.mode === 'holiday') {
-        grad.addColorStop(0, '#0f172a');
-        grad.addColorStop(1, '#065f46');
-      } else {
-        grad.addColorStop(0, '#090d24');
-        grad.addColorStop(1, '#1e1b4b');
-      }
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
+  // パーティ2：パラディン（重装銀兜＆大盾の騎士・2.5頭身）
+  const SPRITE_PALADIN = [
+    '.....WLLW.......',
+    '....WLLLLW......',
+    '...WLLBBLLW.....',
+    '...LKKKKKKL.....',
+    '...LSEKSKEL.....',
+    '....SSSSSS......',
+    '.WLLMWWWWMLLW...',
+    'WLLDMBBBBMDLLW..',
+    'LLDSBWWWWBSDLL..',
+    'WLD.BWWWWB.DLW..',
+    'WMD.BBBBBB.DMW..',
+    'KDK.DKKKKD.KDK..',
+    '....LL..LL......',
+    '...LLK..KLL.....',
+    '..DDDK..KDDD....',
+    '................'
+  ];
 
-      ctx.fillStyle = 'rgba(255,255,255,0.08)';
-      ctx.fillRect(0, h * 0.68, w, h * 0.32);
+  // パーティ3：黒魔導士（とんがり帽子＆光る瞳・2.5頭身）
+  const SPRITE_MAGE = [
+    '......PP........',
+    '.....PPPP.......',
+    '....PPPPpP......',
+    '...PPPPPPpP.....',
+    '..yYYYYYYYYy....',
+    '...KKKKKKKK.....',
+    '...KKYKKYKK.....',
+    '....KKKKKK......',
+    '..pPPPPPPPPp....',
+    '.pPPBBBBBBPPp...',
+    '.pPSBBBBBBSPp...',
+    '..pPBBBBBBPp....',
+    '...PBBBBBBP.....',
+    '....pP..Pp......',
+    '...TTK..KTT.....',
+    '................'
+  ];
 
-      const px = Math.max(3, Math.floor(h / 34));
-      const bob = Math.sin(animT * 4) * px * 0.7;
+  // パーティ4：モンク / レンジャー（赤鉢巻＆鋼鉄ナックル・2.5頭身）
+  const SPRITE_MONK = [
+    '.....RRRR.......',
+    '....RRRRrR......',
+    '...SSSSSSSS.....',
+    '...SSEKSKES.....',
+    '....SssssS......',
+    '....SSSSSS......',
+    '.SSsRRRRRRsSS...',
+    'SSsdRRRRRRdsSS..',
+    'WLL.GGGGGG.LLW..',
+    'WMD.GyyyyG.DMW..',
+    'KDK.GGGGGG.KDK..',
+    '....GG..GG......',
+    '....ss..ss......',
+    '...TTK..KTT.....',
+    '..TTTK..KTTT....',
+    '................'
+  ];
 
-      // Enemy (Left)
-      const ex = w * 0.14;
-      const ey = h * 0.34 + bob;
-      if (cfg.mode === 'trip') {
-        drawMatrix(ctx, SPRITES.gilgamesh, PALETTES.gilgamesh, ex, ey, px);
-      } else if (cfg.mode === 'holiday') {
-        drawMatrix(ctx, SPRITES.slime, PALETTES.slime, ex + px * 2, ey + px * 3, px);
-      } else {
-        drawMatrix(ctx, SPRITES.behemoth, PALETTES.behemoth, ex, ey, px);
-      }
+  // 敵1：ベヒーモス（出社日：巨大な紫獣・角・鋼の牙と爪・重厚輪郭）
+  const SPRITE_BEHEMOTH = [
+    '..WW........WW..........',
+    '.WLLW......WLLW.........',
+    '.LLD........DLL..PPPP...',
+    '..LL..PPPP..LL..PPPPpP..',
+    '...PPPPPPPPPP..PPPPPPpP.',
+    '..PPpPPPPPPpPPPPPPPPPPpP',
+    '.PPpPYYKKYYPpPPPPPPPPPPp',
+    '.PPpPKKKKKKPpPPPPPPPPPPp',
+    'PPpPPWKKKKWPPpPPPPPPPPpP',
+    'PPpPPWWWWWWPPpPPPPPPPPp.',
+    '.PPpPPPPPPPPpPPPPPPPPp..',
+    '..PPpPPPPPPpPPPPPPPPp...',
+    '..WLL.PPPP.WLL..PPPP....',
+    '.WLLD.pPPp.WLLD.pPPp....',
+    '.LLD..pPPp.LLD..pPPp....',
+    'WLL...KDDK.WLL..KDDK....',
+    '........................'
+  ];
 
-      // Party of 4 (Right)
-      for (let i = 0; i < 4; i++) {
-        const pxPos = w * 0.66 + (i % 2) * px * 8 + (i >= 2 ? px * 3 : 0);
-        const pyPos = h * 0.25 + i * px * 3.8 + Math.sin(animT * 5 + i) * px * 0.5;
-        drawMatrix(ctx, SPRITES.party, PALETTES.party, pxPos, pyPos, Math.max(2, px - 1));
-      }
+  // 敵2：ギルガメッシュ（出張日：紅蓮の甲冑・多腕・鋼の刃・兜飾り）
+  const SPRITE_GILGAMESH = [
+    '......yYYy..............',
+    '.....yYYYYy.....WW......',
+    '....RRRRRRRR...WLL......',
+    '...RRWLLLLWRR..LL.......',
+    '...RRLSEKSKER.WLL.......',
+    '..WLLRRRRRRLLWLL........',
+    '.WLLDRRRRRRDLLW.........',
+    'WLL.RRRRRRRR.LLW..WW....',
+    'LL..RyyyyyyR..LL.WLL....',
+    'WLL.RRRRRRRR.LLWWLL.....',
+    '.WLLRRRRRRRRLLWLL.......',
+    '....RRRRRRRR............',
+    '...RRRp..pRRR...........',
+    '..WLLD....DLLW..........',
+    '.WLLD......DLLW.........',
+    '.KDDK......KDDK.........',
+    '........................'
+  ];
 
-      if (isPinch && Math.sin(animT * 12) > 0) {
-        ctx.fillStyle = 'rgba(239, 68, 68, 0.16)';
-        ctx.fillRect(0, 0, w, h);
-      }
+  // 敵3：休日スライム（休日：メタリックブルースライム）
+  const SPRITE_SLIME = [
+    '.......BB.......',
+    '......BBBB......',
+    '.....BWWWWB.....',
+    '....BWWBBBBb....',
+    '...BWBBBBBBBb...',
+    '..BBBBBBBBBBBb..',
+    '.BBBBWBBBBWBBBb.',
+    '.BBBBKBBBBKBBBb.',
+    '.BBBBBBBBBBBBBb.',
+    '.bBBBBBBBBBBBBb.',
+    '..bbbbbbbbbbbb..',
+    '................'
+  ];
 
-      if (cfg.finalized) {
-        const win = hp >= 0;
-        ctx.fillStyle = 'rgba(0,0,0,0.55)';
-        ctx.fillRect(0, h * 0.32, w, h * 0.36);
-        ctx.fillStyle = win ? '#facc15' : '#60a5fa';
-        ctx.font = `bold ${Math.floor(h * 0.18)}px sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(win ? 'VICTORY!' : 'DEFEAT...', w / 2, h * 0.5);
-      }
-      ctx.restore();
+  let animFrame = 0;
+
+  function renderBattleLoop() {
+    animFrame++;
+    const rec = getDayRecord(selectedDate);
+    const maxHp = getMaxHpForMode(rec.mode);
+    const totalSpent = rec.entries.reduce((s, e) => s + e.amount, 0);
+    const currentHp = maxHp - totalSpent;
+    const isPinch = (maxHp > 0 && currentHp < maxHp * 0.2) || (maxHp === 0 && currentHp < 0);
+
+    // 1. 背景描画（16bit FF風ナイトフィールド＆石畳）
+    const grad = ctx.createLinearGradient(0, 0, 0, 180);
+    grad.addColorStop(0, '#090d24');
+    grad.addColorStop(0.55, '#192652');
+    grad.addColorStop(0.56, '#132a24');
+    grad.addColorStop(1, '#0b1815');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 320, 180);
+
+    // 遠景の山並みと星
+    ctx.fillStyle = '#fef08a';
+    ctx.fillRect(35, 18, 2, 2);
+    ctx.fillRect(110, 12, 2, 2);
+    ctx.fillRect(210, 22, 2, 2);
+    ctx.fillRect(280, 14, 2, 2);
+
+    ctx.fillStyle = '#1e2f66';
+    ctx.beginPath();
+    ctx.moveTo(0, 100);
+    ctx.lineTo(55, 58);
+    ctx.lineTo(120, 100);
+    ctx.lineTo(185, 64);
+    ctx.lineTo(260, 100);
+    ctx.lineTo(320, 72);
+    ctx.lineTo(320, 100);
+    ctx.closePath();
+    ctx.fill();
+
+    // 地面のグリッドライン（遠近感）
+    ctx.fillStyle = '#1b3b32';
+    ctx.fillRect(0, 100, 320, 80);
+    ctx.fillStyle = '#0f241e';
+    for (let y = 112; y < 180; y += 16) {
+      ctx.fillRect(0, y, 320, 2);
     }
 
-    function renderBattle() {
-      const cfg = getDailyConfig(state.selectedDate);
-      const maxHp = getMaxHpForMode(cfg.mode);
-      const dayTxs = state.expenses.filter(e => e.date === state.selectedDate);
-      const totalDmg = dayTxs.reduce((s, e) => s + e.amount, 0);
-      const hp = maxHp - totalDmg;
-      const isPinch = maxHp > 0 && hp > 0 && hp / maxHp < 0.2;
-
-      document.getElementById('enemyNameLabel').textContent =
-        cfg.mode === 'trip' ? 'ギルガメッシュ' : cfg.mode === 'holiday' ? 'スライム' : 'ベヒーモス';
-      document.getElementById('enemyTypeTag').textContent =
-        cfg.mode === 'trip' ? '出張日' : cfg.mode === 'holiday' ? '休日' : '出社日';
-
-      document.getElementById('btnModeOffice').style.borderColor = cfg.mode === 'office' ? '#38bdf8' : 'rgba(255,255,255,0.25)';
-      document.getElementById('btnModeTrip').style.borderColor = cfg.mode === 'trip' ? '#fbbf24' : 'rgba(255,255,255,0.25)';
-      document.getElementById('btnModeHoliday').style.borderColor = cfg.mode === 'holiday' ? '#34d399' : 'rgba(255,255,255,0.25)';
-
-      document.getElementById('catLunch').style.borderColor = selectedCategory === '昼食' ? '#38bdf8' : 'rgba(255,255,255,0.25)';
-      document.getElementById('catDinner').style.borderColor = selectedCategory === '夜ご飯' ? '#38bdf8' : 'rgba(255,255,255,0.25)';
-
-      const hpLabel = document.getElementById('hpNumericLabel');
-      const hpBar = document.getElementById('hpBarFill');
-      hpLabel.textContent = `${hp.toLocaleString()} / ${maxHp.toLocaleString()}`;
-      if (hp < 0) {
-        hpLabel.className = 'font-bold text-xs truncate amt-minus';
-        hpBar.style.width = '0%';
-      } else if (maxHp === 0) {
-        hpLabel.className = 'font-bold text-xs truncate text-emerald-300';
-        hpBar.style.width = '100%';
-      } else {
-        const pct = Math.max(0, Math.min(100, (hp / maxHp) * 100));
-        hpBar.style.width = `${pct}%`;
-        hpLabel.className = `font-bold text-xs truncate ${isPinch ? 'text-red-400' : 'text-emerald-300'}`;
-        hpBar.className = `h-full transition-all duration-300 ${isPinch ? 'bg-red-500' : pct <= 50 ? 'bg-amber-400' : 'bg-emerald-400'}`;
+    // ダメージフラッシュ演出
+    if (hitFlashTimer > 0) {
+      hitFlashTimer--;
+      if (hitFlashTimer % 4 < 2) {
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.35)';
+        ctx.fillRect(0, 0, 320, 180);
       }
-
-      document.getElementById('battleFrame').classList.toggle('pinch-frame', isPinch);
-      document.getElementById('pinchAlertBadge').classList.toggle('hidden', !isPinch);
-
-      const badge = document.getElementById('statusBadge');
-      if (!cfg.finalized) {
-        badge.textContent = '進行中';
-      } else {
-        badge.textContent = hp >= 0 ? 'VICTORY' : 'DEFEAT';
-      }
-
-      const ul = document.getElementById('dayTxList');
-      ul.innerHTML = dayTxs.length ? dayTxs.map(t => `
-        <li class="py-1.5 flex items-center justify-between gap-2">
-          <span class="truncate">${t.category}</span>
-          <span class="amt-minus shrink-0">-¥${Number(t.amount).toLocaleString()}</span>
-        </li>
-      `).join('') : '<li class="py-2 text-slate-400">支出なし</li>';
     }
 
-    function renderAssets() {
-      const expSum = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
-      let inc = 0;
-      let extraExp = 0;
-      for (const sp of state.specials) {
-        if (sp.type === 'potion') inc += Number(sp.amount || 0);
-        else extraExp += Number(sp.amount || 0);
-      }
-      const totalExp = expSum + extraExp;
-      const assets = inc - totalExp;
+    // 2. 左側：敵キャラ描画（常時呼吸・戦闘モーション）
+    const enemyBob = Math.round(Math.sin(animFrame * 0.08) * 2);
+    const enemyAttackShift = (animFrame % 160 < 14) ? 8 : 0; // 時々踏み込みモーション
 
-      const elA = document.getElementById('sumAssets');
-      const elI = document.getElementById('sumIncome');
-      const elE = document.getElementById('sumExpense');
-      elA.textContent = formatYenSigned(assets);
-      elA.className = `text-sm truncate ${assets >= 0 ? 'amt-plus' : 'amt-minus'}`;
-      elI.textContent = formatYenSigned(inc);
-      elI.className = 'text-sm truncate amt-plus';
-      elE.textContent = formatYenSigned(-totalExp);
-      elE.className = 'text-sm truncate amt-minus';
+    // 足元の影
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.fillRect(36 + enemyAttackShift, 138, 64, 10);
 
-      const map = new Map();
-      const ensure = (ym) => {
-        if (!map.has(ym)) map.set(ym, { inc: 0, exp: 0, items: [] });
-        return map.get(ym);
-      };
-      for (const e of state.expenses) {
-        const ym = e.date.slice(0, 7);
-        const bucket = ensure(ym);
-        bucket.exp += Number(e.amount || 0);
-        bucket.items.push(`${e.date} ${e.category} -¥${Number(e.amount).toLocaleString()}`);
-      }
-      for (const s of state.specials) {
-        const ym = s.date.slice(0, 7);
-        const bucket = ensure(ym);
-        if (s.type === 'potion') {
-          bucket.inc += Number(s.amount || 0);
-          bucket.items.push(`${s.date} ポーション(${s.label || ''}) +¥${Number(s.amount).toLocaleString()}`);
-        } else {
-          bucket.exp += Number(s.amount || 0);
-          bucket.items.push(`${s.date} 追加ダメージ(${s.label || ''}) -¥${Number(s.amount).toLocaleString()}`);
-        }
-      }
-
-      const months = Array.from(map.entries()).sort((a, b) => b[0].localeCompare(a[0]));
-      document.getElementById('monthlyList').innerHTML = months.length ? months.map(([ym, b]) => {
-        const net = b.inc - b.exp;
-        return `
-          <div class="p-2 rounded bg-black/30 border border-white/10 space-y-1">
-            <div class="flex items-center justify-between font-bold">
-              <span>${ym}</span>
-              <span class="${net >= 0 ? 'amt-plus' : 'amt-minus'}">${formatYenSigned(net)}</span>
-            </div>
-            <div class="text-[11px] text-slate-300 space-y-0.5">${b.items.slice(0, 8).map(x => `<div class="truncate">${x}</div>`).join('')}</div>
-          </div>
-        `;
-      }).join('') : '<div class="text-slate-400">データがありません</div>';
+    if (rec.mode === 'office') {
+      drawOutlinedSprite(SPRITE_BEHEMOTH, PAL, 30 + enemyAttackShift, 74 + enemyBob, 4, false);
+    } else if (rec.mode === 'trip') {
+      drawOutlinedSprite(SPRITE_GILGAMESH, PAL, 28 + enemyAttackShift, 74 + enemyBob, 4, false);
+    } else {
+      drawOutlinedSprite(SPRITE_SLIME, PAL, 46 + enemyAttackShift, 94 + enemyBob, 4, false);
     }
 
-    function renderSettings() {
-      const ul = document.getElementById('fixedList');
-      ul.innerHTML = state.fixedCosts.length ? state.fixedCosts.map(f => `
-        <li class="py-1.5 flex items-center justify-between gap-2">
-          <span class="truncate">${f.day}日 ${f.name}</span>
-          <span class="${f.amount >= 0 ? 'amt-plus' : 'amt-minus'} shrink-0">${formatYenSigned(f.amount)}</span>
-        </li>
-      `).join('') : '<li class="py-2 text-slate-400">固定費なし</li>';
+    // 3. 右側：4人パーティ描画（常時戦闘待機モーション・2.5頭身重厚ドット絵）
+    const partyConfigs = [
+      { sprite: SPRITE_SOLDIER, x: 215, y: 74, phase: 0 },
+      { sprite: SPRITE_PALADIN, x: 252, y: 84, phase: 1.5 },
+      { sprite: SPRITE_MAGE,    x: 218, y: 112, phase: 3.0 },
+      { sprite: SPRITE_MONK,    x: 256, y: 122, phase: 4.5 }
+    ];
+
+    partyConfigs.forEach((p, idx) => {
+      // ピンチ時は小刻みに震え、通常時はリズミカルにステップ
+      const stepX = isPinch
+        ? Math.round(Math.sin(animFrame * 0.4 + p.phase) * 1.5)
+        : Math.round(Math.cos(animFrame * 0.1 + p.phase) * 2);
+      const stepY = Math.round(Math.sin(animFrame * 0.12 + p.phase) * 1.5);
+
+      // 勝利確定時はバンザイジャンプ
+      const winJump = (rec.finalized && currentHp >= 0)
+        ? -Math.abs(Math.round(Math.sin(animFrame * 0.18 + idx) * 8))
+        : 0;
+
+      // 影
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.fillRect(p.x + 6, p.y + 42, 32, 6);
+
+      // キャラクター本体（左向きに配置）
+      drawOutlinedSprite(p.sprite, PAL, p.x + stepX, p.y + stepY + winJump, 2.8, false);
+    });
+
+    // 4. フローティングダメージ数値描画
+    floatingDamages.forEach(fd => {
+      fd.y += fd.vy;
+      fd.life--;
+      ctx.font = 'bold 16px sans-serif';
+      ctx.fillStyle = '#0B0D13';
+      ctx.fillText(fd.text, fd.x + 1, fd.y + 1);
+      ctx.fillStyle = '#FF4D5E';
+      ctx.fillText(fd.text, fd.x, fd.y);
+    });
+    floatingDamages = floatingDamages.filter(fd => fd.life > 0);
+
+    // 5. 確定時の勝敗バナー演出
+    if (rec.finalized) {
+      const isWin = currentHp >= 0;
+      ctx.fillStyle = 'rgba(9, 13, 26, 0.78)';
+      ctx.fillRect(30, 16, 260, 34);
+      ctx.strokeStyle = isWin ? '#FBBF24' : '#EF4444';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(30, 16, 260, 34);
+
+      ctx.font = '900 16px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = isWin ? '#FDE047' : '#F87171';
+      ctx.fillText(isWin ? '★ VICTORY! 予算防衛成功 ★' : '💀 DEFEAT... 予算オーバー', 160, 39);
+      ctx.textAlign = 'left';
     }
 
-    function switchTab(tab) {
-      state.activeTab = tab;
-      document.getElementById('screenBattle').classList.toggle('hidden', tab !== 'battle');
-      document.getElementById('screenAssets').classList.toggle('hidden', tab !== 'assets');
-      document.getElementById('screenSettings').classList.toggle('hidden', tab !== 'settings');
-      document.querySelectorAll('.tab-btn').forEach(b => {
-        b.style.borderColor = b.dataset.tab === tab ? '#38bdf8' : 'rgba(255,255,255,0.25)';
-      });
-      if (tab === 'assets') renderAssets();
-      if (tab === 'settings') renderSettings();
-      if (tab === 'battle') renderBattle();
-    }
+    requestAnimationFrame(renderBattleLoop);
+  }
 
-    // Bind events
-    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
-
-    const picker = document.getElementById('datePicker');
-    picker.value = state.selectedDate;
-    picker.addEventListener('change', () => {
-      if (picker.value) { state.selectedDate = picker.value; renderBattle(); }
-    });
-    const shiftDay = (delta) => {
-      const d = new Date(state.selectedDate + 'T00:00:00');
-      d.setDate(d.getDate() + delta);
-      state.selectedDate = d.toISOString().slice(0, 10);
-      picker.value = state.selectedDate;
-      renderBattle();
-    };
-    document.getElementById('btnPrevDay').addEventListener('click', () => shiftDay(-1));
-    document.getElementById('btnNextDay').addEventListener('click', () => shiftDay(1));
-
-    const setMode = (mode, msg) => {
-      const cfg = getDailyConfig(state.selectedDate);
-      if (cfg.finalized) { showToast('確定済みの日は変更できません'); return; }
-      cfg.mode = mode;
-      saveState();
-      renderBattle();
-      showToast(msg);
-    };
-    document.getElementById('btnModeOffice').addEventListener('click', () => setMode('office', '出社日モード (HP:600 / VS ベヒーモス)'));
-    document.getElementById('btnModeTrip').addEventListener('click', () => setMode('trip', '出張日モード (HP:1,800 / VS ギルガメッシュ)'));
-    document.getElementById('btnModeHoliday').addEventListener('click', () => setMode('holiday', '休日モード (HP:0 / 0円まで勝利 / VS スライム)'));
-
-    document.getElementById('catLunch').addEventListener('click', () => { selectedCategory = '昼食'; renderBattle(); });
-    document.getElementById('catDinner').addEventListener('click', () => { selectedCategory = '夜ご飯'; renderBattle(); });
-    document.querySelectorAll('.quick-amt').forEach(b => {
-      b.addEventListener('click', () => { document.getElementById('damageInput').value = b.dataset.quick; });
-    });
-
-    document.getElementById('btnDamage').addEventListener('click', () => {
-      const cfg = getDailyConfig(state.selectedDate);
-      if (cfg.finalized) { showToast('確定済みの日は入力できません'); return; }
-      const amt = Number(document.getElementById('damageInput').value);
-      if (!amt || amt <= 0) { showToast('金額を入力してください'); return; }
-      state.expenses.push({ id: `ex_${Date.now()}`, date: state.selectedDate, category: selectedCategory, amount: amt });
-      document.getElementById('damageInput').value = '';
-      saveState();
-      renderBattle();
-      showToast(`${selectedCategory} -¥${amt.toLocaleString()} ダメージ`);
-    });
-
-    document.getElementById('btnFinalizeDay').addEventListener('click', () => {
-      const cfg = getDailyConfig(state.selectedDate);
-      cfg.finalized = true;
-      saveState();
-      renderBattle();
-      showToast('1日の収支を確定しました');
-    });
-    document.getElementById('btnReopenDay').addEventListener('click', () => {
-      const cfg = getDailyConfig(state.selectedDate);
-      cfg.finalized = false;
-      saveState();
-      renderBattle();
-      showToast('確定を解除しました');
-    });
-
-    document.getElementById('btnAddSpecial').addEventListener('click', () => {
-      const type = document.getElementById('specialType').value;
-      const amt = Math.abs(Number(document.getElementById('specialAmount').value));
-      const label = document.getElementById('specialLabel').value.trim() || (type === 'potion' ? 'ポーション' : '追加ダメージ');
-      if (!amt) { showToast('金額を入力してください'); return; }
-      state.specials.push({ id: `sp_${Date.now()}`, date: state.selectedDate, type, label, amount: amt });
-      document.getElementById('specialAmount').value = '';
-      document.getElementById('specialLabel').value = '';
-      saveState();
-      renderAssets();
-      showToast('追加しました');
-    });
-
-    document.getElementById('btnAddFixed').addEventListener('click', () => {
-      const name = document.getElementById('fixedName').value.trim();
-      const amount = Number(document.getElementById('fixedAmount').value);
-      const day = Number(document.getElementById('fixedDay').value);
-      if (!name || !amount || !day) { showToast('項目名・金額・入力日を入力してください'); return; }
-      state.fixedCosts.push({ id: `fc_${Date.now()}`, name, amount, day });
-      document.getElementById('fixedName').value = '';
-      document.getElementById('fixedAmount').value = '';
-      document.getElementById('fixedDay').value = '';
-      applyFixedCosts();
-      saveState();
-      renderSettings();
-      showToast('固定費を追加しました');
-    });
-
-    document.querySelectorAll('.theme-btn').forEach(b => {
-      b.addEventListener('click', () => {
-        state.theme = b.dataset.theme;
-        applyTheme();
-        saveState();
-        showToast('色合いを変更しました');
-      });
-    });
-
-    document.getElementById('btnExportJson').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `kakeibo-backup-${todayStr()}.json`;
-      a.click();
-    });
-    document.getElementById('btnCopyJson').addEventListener('click', async () => {
-      const txt = JSON.stringify(state, null, 2);
-      document.getElementById('backupArea').value = txt;
-      try { await navigator.clipboard.writeText(txt); showToast('コピーしました'); } catch (e) { showToast('枠内に表示しました'); }
-    });
-    document.getElementById('btnImportJson').addEventListener('click', () => {
-      try {
-        const parsed = JSON.parse(document.getElementById('backupArea').value);
-        state = { ...state, ...parsed };
-        applyTheme();
-        saveState();
-        renderBattle();
-        renderAssets();
-        renderSettings();
-        showToast('復元しました');
-      } catch (e) { showToast('JSONが正しくありません'); }
-    });
-    document.getElementById('btnResetAllData').addEventListener('click', () => {
-      if (!confirm('全データを初期化しますか？')) return;
-      localStorage.removeItem(STORAGE_KEY);
-      location.reload();
-    });
-
-    loadState();
-    applyTheme();
-    applyFixedCosts();
-    switchTab(state.activeTab || 'battle');
-
-    function loop() {
-      animT += 0.03;
-      if (state.activeTab === 'battle') renderCanvas();
-      requestAnimationFrame(loop);
-    }
-    loop();
-  </script>
+  /* ==================== 初期化 ==================== */
+  processAutoFixed();
+  renderAll();
+  requestAnimationFrame(renderBattleLoop);
+})();
+</script>
 </body>
 </html>
