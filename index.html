@@ -1546,6 +1546,43 @@
   let hitFlashTimer = 0;
   let floatingDamages = [];
 
+const SPRITE_PATHS = {
+  behemoth:  './sprites/behemoth.png',
+  gilgamesh: './sprites/gilgamesh.png',
+  slime:     './sprites/slime.png',
+  soldier:   './sprites/soldier.png',
+  paladin:   './sprites/paladin.png',
+  mage:      './sprites/mage.png',
+  monk:      './sprites/monk.png'
+};
+
+const spriteImages = {};
+Object.entries(SPRITE_PATHS).forEach(([key, src]) => {
+  const img = new Image();
+  img.src = src;
+  img.onload = () => { img._loaded = true; };
+  img.onerror = () => { img._failed = true; };
+  spriteImages[key] = img;
+});
+
+function drawCharacterSprite(key, fallbackGrid, ox, oy, drawW, drawH, scale, flipX = false) {
+  const img = spriteImages[key];
+  if (img && img._loaded && !img._failed) {
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    if (flipX) {
+      ctx.translate(ox + drawW, oy);
+      ctx.scale(-1, 1);
+      ctx.drawImage(img, 0, 0, drawW, drawH);
+    } else {
+      ctx.drawImage(img, ox, oy, drawW, drawH);
+    }
+    ctx.restore();
+    return;
+  }
+  drawOutlinedSprite(fallbackGrid, PAL, ox, oy, scale, flipX);
+}
+  
   function triggerBattleHitEffect(dmgAmount) {
     hitFlashTimer = 18;
     floatingDamages.push({ text: `-${dmgAmount}`, x: 235, y: 66, vy: -0.6, life: 55 });
@@ -1695,15 +1732,19 @@
     ctx.fillStyle = 'rgba(0,0,0,0.45)';
     ctx.fillRect(36 + enemyAttackShift, 128, 62, 8);
 
-    if (rec.mode === 'office') drawOutlinedSprite(SPRITE_BEHEMOTH, PAL, 28 + enemyAttackShift, 60 + enemyBob, 2.8, false);
-    else if (rec.mode === 'trip') drawOutlinedSprite(SPRITE_GILGAMESH, PAL, 26 + enemyAttackShift, 60 + enemyBob, 2.8, false);
-    else drawOutlinedSprite(SPRITE_SLIME, PAL, 46 + enemyAttackShift, 82 + enemyBob, 2.8, false);
+    if (rec.mode === 'office') {
+      drawCharacterSprite('behemoth', SPRITE_BEHEMOTH, 22 + enemyAttackShift, 56 + enemyBob, 72, 72, 2.8, false);
+    } else if (rec.mode === 'trip') {
+      drawCharacterSprite('gilgamesh', SPRITE_GILGAMESH, 20 + enemyAttackShift, 56 + enemyBob, 72, 72, 2.8, false);
+    } else {
+      drawCharacterSprite('slime', SPRITE_SLIME, 40 + enemyAttackShift, 78 + enemyBob, 52, 52, 2.8, false);
+    }
 
     const partyConfigs = [
-      { sprite: SPRITE_SOLDIER, x: 214, y: 48, phase: 0 },
-      { sprite: SPRITE_PALADIN, x: 254, y: 56, phase: 1.5 },
-      { sprite: SPRITE_MAGE,    x: 218, y: 88, phase: 3.0 },
-      { sprite: SPRITE_MONK,    x: 258, y: 96, phase: 4.5 }
+      { key: 'soldier', sprite: SPRITE_SOLDIER, x: 208, y: 44, phase: 0 },
+      { key: 'paladin', sprite: SPRITE_PALADIN, x: 248, y: 54, phase: 1.5 },
+      { key: 'mage',    sprite: SPRITE_MAGE,    x: 212, y: 84, phase: 3.0 },
+      { key: 'monk',    sprite: SPRITE_MONK,    x: 252, y: 94, phase: 4.5 }
     ];
 
     partyConfigs.forEach((p, idx) => {
@@ -1712,8 +1753,8 @@
       const winJump = (rec.finalized && currentHp >= 0) ? -Math.abs(Math.round(Math.sin(animFrame * 0.18 + idx) * 6)) : 0;
 
       ctx.fillStyle = 'rgba(0,0,0,0.45)';
-      ctx.fillRect(p.x + 5, p.y + 34, 24, 5);
-      drawOutlinedSprite(p.sprite, PAL, p.x + stepX, p.y + stepY + winJump, 2, false);
+      ctx.fillRect(p.x + 8, p.y + 38, 24, 5);
+      drawCharacterSprite(p.key, p.sprite, p.x + stepX, p.y + stepY + winJump, 40, 40, 2, false);
     });
 
     floatingDamages.forEach(fd => {
