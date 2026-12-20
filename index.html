@@ -1121,8 +1121,9 @@
     const ratio = maxHp > 0 ? Math.max(0, currentHp / maxHp) : (currentHp >= 0 ? 1 : 0);
     hpBar.style.width = `${Math.min(100, ratio * 100)}%`;
 
-    const isPinch = (maxHp > 0 && currentHp < maxHp * 0.2) || (maxHp === 0 && currentHp < 0);
-    if (currentHp < 0 || isPinch) {
+    const isPinch = (maxHp > 0 && currentHp < maxHp * 0.1) || (maxHp === 0 && currentHp < 0);
+    const isDead = currentHp < 0;
+    if (isDead || isPinch) {
       hpBar.style.backgroundColor = 'var(--hp-red)';
     } else if (ratio <= 0.5) {
       hpBar.style.backgroundColor = 'var(--hp-yellow)';
@@ -1130,8 +1131,16 @@
       hpBar.style.backgroundColor = 'var(--hp-green)';
     }
 
-    pinchBanner.classList.toggle('active', isPinch && !rec.finalized);
-    battleCard.classList.toggle('pinch-border', isPinch && !rec.finalized);
+    if (isDead) {
+      pinchBanner.textContent = '💀 戦闘不能！予算オーバーです！';
+    } else if (isPinch) {
+      pinchBanner.textContent = '⚠ DANGER! 予算HPが残り10%未満です！';
+    } else {
+      pinchBanner.textContent = '';
+    }
+
+    pinchBanner.classList.toggle('active', (isPinch || isDead) && !rec.finalized);
+    battleCard.classList.toggle('pinch-border', (isPinch || isDead) && !rec.finalized);
 
     const spentEl = document.getElementById('daily-total-spent');
     spentEl.textContent = totalSpent > 0 ? `-${totalSpent.toLocaleString()}円` : '0円';
@@ -1547,41 +1556,58 @@
   let floatingDamages = [];
 
 const SPRITE_PATHS = {
-  behemoth:  './sprites/behemoth.png',
-  gilgamesh: './sprites/gilgamesh.png',
-  slime:     './sprites/slime.png',
-  soldier:   './sprites/soldier.png',
-  paladin:   './sprites/paladin.png',
-  mage:      './sprites/mage.png',
-  monk:      './sprites/monk.png'
-};
+    behemoth:        './sprites/behemoth.png',
+    gilgamesh:       './sprites/gilgamesh.png',
+    slime:           './sprites/slime.png',
+    soldier:         './sprites/soldier.png',
+    'soldier_10':   './sprites/soldier_10.png',
+    soldier_dead:    './sprites/soldier_dead.png',
+    paladin:         './sprites/paladin.png',
+    'paladin_10':   './sprites/paladin_10.png',
+    paladin_dead:    './sprites/paladin_dead.png',
+    mage:            './sprites/mage.png',
+    'mage_10':      './sprites/mage_10.png',
+    mage_dead:       './sprites/mage_dead.png',
+    monk:            './sprites/monk.png',
+    'monk_10':      './sprites/monk_10.png',
+    monk_dead:       './sprites/monk_dead.png'
+  };
 
-const spriteImages = {};
-Object.entries(SPRITE_PATHS).forEach(([key, src]) => {
-  const img = new Image();
-  img.src = src;
-  img.onload = () => { img._loaded = true; };
-  img.onerror = () => { img._failed = true; };
-  spriteImages[key] = img;
-});
+  const spriteImages = {};
+  Object.entries(SPRITE_PATHS).forEach(([key, src]) => {
+    const img = new Image();
+    img.src = src;
+    img.onload = () => { img._loaded = true; };
+    img.onerror = () => { img._failed = true; };
+    spriteImages[key] = img;
+  });
 
-function drawCharacterSprite(key, fallbackGrid, ox, oy, drawW, drawH, scale, flipX = false) {
-  const img = spriteImages[key];
-  if (img && img._loaded && !img._failed) {
-    ctx.save();
-    ctx.imageSmoothingEnabled = false;
-    if (flipX) {
-      ctx.translate(ox + drawW, oy);
-      ctx.scale(-1, 1);
-      ctx.drawImage(img, 0, 0, drawW, drawH);
-    } else {
-      ctx.drawImage(img, ox, oy, drawW, drawH);
+  function getLoadedSpriteImage(keys) {
+    for (const key of keys) {
+      const img = spriteImages[key];
+      if (img && img._loaded && !img._failed) return img;
     }
-    ctx.restore();
-    return;
+    return null;
   }
-  drawOutlinedSprite(fallbackGrid, PAL, ox, oy, scale, flipX);
-}
+
+  function drawCharacterSprite(keys, fallbackGrid, ox, oy, drawW, drawH, scale, flipX = false) {
+    const keyList = Array.isArray(keys) ? keys : [keys];
+    const img = getLoadedSpriteImage(keyList);
+    if (img) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      if (flipX) {
+        ctx.translate(ox + drawW, oy);
+        ctx.scale(-1, 1);
+        ctx.drawImage(img, 0, 0, drawW, drawH);
+      } else {
+        ctx.drawImage(img, ox, oy, drawW, drawH);
+      }
+      ctx.restore();
+      return;
+    }
+    drawOutlinedSprite(fallbackGrid, PAL, ox, oy, scale, flipX);
+  }
   
   function triggerBattleHitEffect(dmgAmount) {
     hitFlashTimer = 18;
@@ -1681,8 +1707,9 @@ function drawCharacterSprite(key, fallbackGrid, ox, oy, drawW, drawH, scale, fli
     const maxHp = getMaxHpForMode(rec.mode);
     const totalSpent = rec.entries.reduce((s, e) => s + e.amount, 0);
     const currentHp = maxHp - totalSpent;
-    const isPinch = (maxHp > 0 && currentHp < maxHp * 0.2) || (maxHp === 0 && currentHp < 0);
-
+    const isPinch = (maxHp > 0 && currentHp < maxHp * 0.1) || (maxHp === 0 && currentHp < 0);
+    const isDead = currentHp < 0;
+    
     const W = 320;
     const H = 148;
     const groundY = 80;
@@ -1732,12 +1759,12 @@ function drawCharacterSprite(key, fallbackGrid, ox, oy, drawW, drawH, scale, fli
     ctx.fillStyle = 'rgba(0,0,0,0.45)';
     ctx.fillRect(36 + enemyAttackShift, 128, 62, 8);
 
-    if (rec.mode === 'office') {
-      drawCharacterSprite('behemoth', SPRITE_BEHEMOTH, 22 + enemyAttackShift, 56 + enemyBob, 72, 72, 2.8, false);
+if (rec.mode === 'office') {
+      drawCharacterSprite(['behemoth'], SPRITE_BEHEMOTH, 22 + enemyAttackShift, 56 + enemyBob, 72, 72, 2.8, false);
     } else if (rec.mode === 'trip') {
-      drawCharacterSprite('gilgamesh', SPRITE_GILGAMESH, 20 + enemyAttackShift, 56 + enemyBob, 72, 72, 2.8, false);
+      drawCharacterSprite(['gilgamesh'], SPRITE_GILGAMESH, 20 + enemyAttackShift, 56 + enemyBob, 72, 72, 2.8, false);
     } else {
-      drawCharacterSprite('slime', SPRITE_SLIME, 40 + enemyAttackShift, 78 + enemyBob, 52, 52, 2.8, false);
+      drawCharacterSprite(['slime'], SPRITE_SLIME, 40 + enemyAttackShift, 78 + enemyBob, 52, 52, 2.8, false);
     }
 
     const partyConfigs = [
@@ -1748,13 +1775,19 @@ function drawCharacterSprite(key, fallbackGrid, ox, oy, drawW, drawH, scale, fli
     ];
 
     partyConfigs.forEach((p, idx) => {
-      const stepX = isPinch ? Math.round(Math.sin(animFrame * 0.4 + p.phase) * 1.8) : Math.round(Math.cos(animFrame * 0.1 + p.phase) * 2.2);
-      const stepY = Math.round(Math.sin(animFrame * 0.12 + p.phase) * 1.3);
-      const winJump = (rec.finalized && currentHp >= 0) ? -Math.abs(Math.round(Math.sin(animFrame * 0.18 + idx) * 6)) : 0;
+      const stepX = isDead ? 0 : (isPinch ? Math.round(Math.sin(animFrame * 0.4 + p.phase) * 1.8) : Math.round(Math.cos(animFrame * 0.1 + p.phase) * 2.2));
+      const stepY = isDead ? 2 : Math.round(Math.sin(animFrame * 0.12 + p.phase) * 1.3);
+      const winJump = (!isDead && rec.finalized && currentHp >= 0) ? -Math.abs(Math.round(Math.sin(animFrame * 0.18 + idx) * 6)) : 0;
+
+      const candidateKeys = isDead
+        ? [`${p.key}_dead`, `${p.key}_10%`, p.key]
+        : isPinch
+          ? [`${p.key}_10%`, p.key]
+          : [p.key];
 
       ctx.fillStyle = 'rgba(0,0,0,0.45)';
       ctx.fillRect(p.x + 8, p.y + 38, 24, 5);
-      drawCharacterSprite(p.key, p.sprite, p.x + stepX, p.y + stepY + winJump, 40, 40, 2, false);
+      drawCharacterSprite(candidateKeys, p.sprite, p.x + stepX, p.y + stepY + winJump, 40, 40, 2, false);
     });
 
     floatingDamages.forEach(fd => {
