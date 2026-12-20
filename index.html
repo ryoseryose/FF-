@@ -1556,9 +1556,12 @@
   let floatingDamages = [];
 
 const SPRITE_PATHS = {
-    behemoth:        './sprites/behemoth.png',
-    gilgamesh:       './sprites/gilgamesh.png',
-    slime:           './sprites/slime.png',
+    behemoth:          './sprites/behemoth.png',
+    behemoth_victory:  './sprites/behemoth_victory.png',
+    gilgamesh:         './sprites/gilgamesh.png',
+    gilgamesh_victory: './sprites/gilgamesh_victory.png',
+    slime:             './sprites/slime.png',
+    slime_victory:     './sprites/slime_victory.png',
     soldier:         './sprites/soldier.png',
     'soldier_10':   './sprites/soldier_10.png',
     soldier_dead:    './sprites/soldier_dead.png',
@@ -1759,12 +1762,41 @@ const SPRITE_PATHS = {
     ctx.fillStyle = 'rgba(0,0,0,0.45)';
     ctx.fillRect(36 + enemyAttackShift, 128, 62, 8);
 
-if (rec.mode === 'office') {
-      drawCharacterSprite(['behemoth'], SPRITE_BEHEMOTH, 22 + enemyAttackShift, 56 + enemyBob, 72, 72, 2.8, false);
+const isEnemyVictory = Boolean(rec.finalized && currentHp >= 0);
+
+    if (rec.mode === 'office') {
+      drawCharacterSprite(
+        isEnemyVictory ? ['behemoth_victory', 'behemoth'] : ['behemoth'],
+        SPRITE_BEHEMOTH,
+        22 + enemyAttackShift,
+        56 + enemyBob,
+        72,
+        72,
+        2.8,
+        false
+      );
     } else if (rec.mode === 'trip') {
-      drawCharacterSprite(['gilgamesh'], SPRITE_GILGAMESH, 20 + enemyAttackShift, 56 + enemyBob, 72, 72, 2.8, false);
+      drawCharacterSprite(
+        isEnemyVictory ? ['gilgamesh_victory', 'gilgamesh'] : ['gilgamesh'],
+        SPRITE_GILGAMESH,
+        20 + enemyAttackShift,
+        56 + enemyBob,
+        72,
+        72,
+        2.8,
+        false
+      );
     } else {
-      drawCharacterSprite(['slime'], SPRITE_SLIME, 40 + enemyAttackShift, 78 + enemyBob, 52, 52, 2.8, false);
+      drawCharacterSprite(
+        isEnemyVictory ? ['slime_victory', 'slime'] : ['slime'],
+        SPRITE_SLIME,
+        40 + enemyAttackShift,
+        78 + enemyBob,
+        52,
+        52,
+        2.8,
+        false
+      );
     }
 
     const partyConfigs = [
