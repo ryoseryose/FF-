@@ -993,6 +993,35 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }
 
+  const BACKUP_FILE_NAME = 'kakeibo-backup.json';
+
+  async function exportFixedBackupToFiles(payloadObj) {
+    try {
+      const jsonText = JSON.stringify(payloadObj, null, 2);
+      const file = new File([jsonText], BACKUP_FILE_NAME, { type: 'application/json' });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: BACKUP_FILE_NAME });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      const url = URL.createObjectURL(file);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = BACKUP_FILE_NAME;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (e) {
+      // バックアップ失敗でも確定処理は止めない
+    }
+  }
+
   /* ==================== 日付ユーティリティ ==================== */
   function getTodayStr() {
     const now = new Date();
@@ -1404,6 +1433,7 @@
     rec.finalized = true;
     saveState();
     renderDailyScreen();
+    exportFixedBackupToFiles(state);
     const maxHp = getMaxHpForMode(rec.mode);
     const totalSpent = rec.entries.reduce((s, e) => s + e.amount, 0);
     const win = (maxHp - totalSpent) >= 0;
