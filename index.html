@@ -1777,7 +1777,7 @@ if (rec.mode === 'office') {
    partyConfigs.forEach((p, idx) => {
       const stepX = isDead
         ? 0
-        : (isPinch ? Math.round(Math.sin(animFrame * 0.2 + p.phase) * 1.0) : Math.round(Math.cos(animFrame * 0.1 + p.phase) * 2.2));
+        : (isPinch ? Math.round(Math.sin(animFrame * 0.3 + p.phase) * 1.2) : Math.round(Math.cos(animFrame * 0.1 + p.phase) * 2.2));
       const stepY = isDead
         ? 0
         : Math.round(Math.sin(animFrame * 0.12 + p.phase) * 1.3);
