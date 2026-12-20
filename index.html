@@ -1756,13 +1756,12 @@ const SPRITE_PATHS = {
       }
     }
 
-    const enemyBob = Math.round(Math.sin(animFrame * 0.08) * 1.5);
-    const enemyAttackShift = (animFrame % 160 < 14) ? 8 : 0;
+const isEnemyVictory = Boolean(rec.finalized && currentHp >= 0);
+    const enemyBob = isEnemyVictory ? 0 : Math.round(Math.sin(animFrame * 0.08) * 1.5);
+    const enemyAttackShift = isEnemyVictory ? 0 : ((animFrame % 160 < 14) ? 8 : 0);
 
     ctx.fillStyle = 'rgba(0,0,0,0.45)';
     ctx.fillRect(36 + enemyAttackShift, 128, 62, 8);
-
-const isEnemyVictory = Boolean(rec.finalized && currentHp >= 0);
 
     if (rec.mode === 'office') {
       drawCharacterSprite(
